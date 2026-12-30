@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="riso">
+<title>250 + 250 ≠ 500: ปริศนาปริมาตรที่หายไปเมื่อผสมน้ำกับเอทานอล (POE Lab)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Archivo:ital,wght@0,700..900;1,700..900&family=Work+Sans:ital,wght@0,400..700;1,400..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Riso style tokens */
+  --background: #f7f3ea;
+  --surface-container-low: #ffffff;
+  --surface-container: #efe8d8;
+  --surface-container-high: #fff8b3;
+
+  --on-surface: #1d2a5a;
+  --on-surface-variant: #3d4775;
+
+  --outline: #1d2a5a;
+  --outline-variant: #c3c6d9;
+
+  --primary: #006aa8;
+  --on-primary: #ffffff;
+  --primary-container: #ffe800;
+  --on-primary-container: #1d2a5a;
+  --secondary: #ff52b4;
+  --tertiary: #d00074;
+  --error: #c0262d;
+  --on-error: #ffffff;
+
+  --data-1: #0078bf;
+  --data-2: #d00074;
+  --data-3: #1d2a5a;
+  --data-4: #d9531e;
+  --data-context: #b4b8cc;
+
+  /* 2. Typography (Thai-first with Riso pairings) */
+  --font-headline: 'Noto Sans Thai', 'Archivo', sans-serif;
+  --font-body: 'Noto Sans Thai', 'Work Sans', sans-serif;
+  --font-label: 'Space Mono', 'Noto Sans Thai', monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.5rem;
+  --rounded-full: 9999px;
+
+  /* Style effects */
+  --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+  --ink-border: 2px solid var(--outline);
+  --hairline-border: 1px solid var(--outline-variant);
+  --offset-pink: 5px 5px 0 var(--secondary);
+  --offset-blue: 5px 5px 0 var(--primary);
+  --offset-sm: 3px 3px 0 var(--primary);
+  --offset-sm-pink: 3px 3px 0 var(--secondary);
+  --halftone: radial-gradient(rgb(29 42 90 / 0.075) 1px, transparent 1.2px);
+  --halftone-size: 6px 6px;
+
+  /* 3. Shared semantic & scale tokens */
+  --positive: #0f766e;
+  --positive-tint: #d8f3ee;
+  --warning: #b45309;
+  --warning-tint: #fef3c7;
+  --error-tint: #fde8e8;
+  --water-tint: color-mix(in srgb, var(--data-1) 16%, var(--surface-container-low));
+  --ethanol-tint: color-mix(in srgb, var(--data-2) 14%, var(--surface-container-low));
+  --mixture-color: #51328c;
+  --mixture-tint: color-mix(in srgb, var(--mixture-color) 16%, var(--surface-container-low));
+  --schlieren-yellow: #ffe800;
+  --focus: var(--primary);
+
+  /* Narrative Type Scale */
+  --display-size: clamp(2.15rem, 1.4rem + 3vw, 3.5rem);
+  --headline-size: clamp(1.55rem, 1.2rem + 1.4vw, 2.2rem);
+  --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.38rem);
+  --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.84rem);
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 5.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+}
+header { position: static !important; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.65;
+  color: var(--on-surface);
+  background-color: var(--background);
+  background-image: var(--halftone);
+  background-size: var(--halftone-size);
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Layout container */
+.page-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+}
+.page-shell * { min-width: 0; }
+
+.prose-col {
+  max-width: 66ch;
+}
+
+/* Riso Treatments */
+.misregister {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1.15;
+  color: var(--primary);
+  text-shadow: var(--misregister);
+  margin: 0;
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  letter-spacing: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--rounded-full);
+  padding: var(--space-xs) var(--space-md);
+}
+
+.stamp--yellow {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border: var(--ink-border);
+}
+
+.stamp--pink {
+  background: var(--secondary);
+  color: var(--on-surface);
+  border: var(--ink-border);
+}
+
+.ink-block {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: var(--offset-pink);
+  padding: var(--space-lg);
+}
+
+.ink-block--blue {
+  box-shadow: var(--offset-blue);
+}
+
+.ink-block--yellow {
+  background: var(--surface-container-high);
+  box-shadow: var(--offset-blue);
+}
+
+.ink-block--recessed {
+  background: var(--surface-container);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  box-shadow: none;
+  padding: var(--space-lg);
+}
+
+.highlight-flood {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  padding: 0.08em 0.35em;
+  border-radius: var(--rounded);
+  font-weight: 600;
+}
+
+.section-rule {
+  border: 0;
+  border-top: var(--ink-border);
+  margin: 0;
+}
+
+/* Header & Hero */
+.hero {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.hero-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.poe-progress-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.poe-step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--ink-border);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+}
+
+.poe-step-badge.is-done {
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+
+.poe-step-badge.is-active {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.hero-title {
+  font-size: var(--display-size);
+}
+
+.hero-deck {
+  font-size: clamp(1.08rem, 1rem + 0.4vw, 1.25rem);
+  color: var(--on-surface);
+  margin: 0;
+  max-width: 62ch;
+}
+
+/* Key Figures Grid */
+.key-figures-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.kpi-card {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+.kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+
+.kpi-value {
+  font-family: var(--font-headline);
+  font-weight: 900;
+  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
+  line-height: 1.1;
+  color: var(--on-surface);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-note {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--tertiary);
+  margin: 0;
+}
+
+/* Section Headers */
+.section-wrap {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.section-header {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.section-title {
+  font-size: var(--headline-size);
+}
+
+.sub-heading {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  font-size: var(--subhead-size);
+  color: var(--on-surface);
+  margin: 0;
+  line-height: 1.3;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--rounded);
+  border: var(--ink-border);
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+
+.btn-primary {
+  background: var(--secondary);
+  color: var(--on-surface);
+  box-shadow: var(--offset-sm);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--primary);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--primary);
+}
+
+.btn-secondary {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--offset-sm);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 var(--primary);
+}
+
+.btn-ghost {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-container);
+}
+
+.btn-ghost.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Form Controls */
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.field-label {
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.field-hint {
+  font-size: 0.88rem;
+  color: var(--on-surface-variant);
+  margin: 0;
+}
+
+.text-input, .textarea-input, .number-input {
+  width: 100%;
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 44px;
+  transition: box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.textarea-input {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.text-input:focus, .textarea-input:focus, .number-input:focus {
+  box-shadow: var(--offset-sm);
+}
+
+/* Choice Pills / Radio Cards */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+
+.choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+
+.choice-btn:hover {
+  background: var(--surface-container);
+}
+
+.choice-btn.is-selected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  box-shadow: var(--offset-sm);
+  transform: translate(-1px, -1px);
+}
+
+.choice-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.choice-sub {
+  font-family: var(--font-label);
+  font-size: 0.8rem;
+  color: var(--on-surface-variant);
+}
+
+.choice-btn.is-selected .choice-sub {
+  color: var(--on-surface);
+}
+
+/* Inline Status Banner */
+.status-banner {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--ink-border);
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.status-banner--ok {
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+
+.status-banner--warn {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+
+.status-banner--info {
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* Step 1 Layout */
+.predict-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.range-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--primary);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.mono-readout {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-container);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-xs) var(--space-md);
+  min-width: 96px;
+  text-align: center;
+}
+
+/* Step 2 Virtual Lab */
+.lab-shell {
+  display: grid;
+  gap: var(--space-lg);
+  container-type: inline-size;
+}
+
+@container (max-width: 680px) {
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.lab-stage {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-md);
+}
+
+.lab-svg-wrap {
+  width: 100%;
+  min-height: 320px;
+}
+
+.lab-svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.instrument-panel {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.instrument-card {
+  background: var(--surface-container-low);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.instrument-card--highlight {
+  background: var(--surface-container-high);
+}
+
+.instrument-title {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  color: var(--on-surface-variant);
+}
+
+.instrument-reading {
+  font-family: var(--font-label);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.instrument-delta {
+  font-family: var(--font-label);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--tertiary);
+}
+
+.instrument-delta--ok {
+  color: var(--positive);
+}
+
+/* Observation checklist */
+.check-list {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.check-item input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.check-item.is-checked {
+  background: var(--positive-tint);
+}
+
+/* Composition Chart Section */
+.chart-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+.chart-box {
+  min-height: 280px;
+}
+
+.chart-box svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-mark {
+  mix-blend-mode: multiply;
+}
+
+.mini-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.mini-stat {
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--surface-container-low);
+}
+
+/* Step 3 Molecular Simulator */
+.mol-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.mol-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+
+.canvas-container {
+  position: relative;
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  background: var(--surface-container-low);
+  min-height: 360px;
+  overflow: hidden;
+}
+
+.canvas-container canvas {
+  width: 100%;
+  height: 360px;
+  display: block;
+}
+
+.mol-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+  font-size: 0.88rem;
+  font-family: var(--font-label);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--outline);
+  display: inline-block;
+}
+
+.swatch-water { background: var(--data-1); }
+.swatch-ethanol { background: var(--data-2); }
+.swatch-hbond { background: var(--data-4); border-radius: 2px; }
+
+/* Data Table */
+.table-wrap {
+  overflow-x: auto;
+}
+
+.riso-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.96rem;
+}
+
+.riso-table th {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 700;
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--ink-border);
+  color: var(--on-surface);
+}
+
+.riso-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--hairline-border);
+  vertical-align: top;
+}
+
+.riso-table td.num, .riso-table th.num {
+  text-align: right;
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.riso-table tr.row-highlight {
+  background: var(--primary-container);
+  font-weight: 700;
+}
+
+/* Density Calculator */
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.calc-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-md);
+}
+
+/* Quiz Cards */
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.quiz-card {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+
+.quiz-feedback {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--ink-border);
+  font-size: 0.92rem;
+  display: none;
+}
+
+.quiz-feedback.is-visible {
+  display: block;
+}
+
+.quiz-feedback.is-correct {
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+
+.quiz-feedback.is-wrong {
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+/* Reflection Compare */
+.compare-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+}
+
+.compare-box {
+  border: var(--ink-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  background: var(--surface-container-low);
+}
+
+.compare-box--actual {
+  background: var(--surface-container-high);
+}
+
+/* Collapsible details */
+details.riso-details {
+  border: var(--ink-border);
+  border-radius: var(--rounded-lg);
+  background: var(--surface-container-low);
+  padding: var(--space-md) var(--space-lg);
+}
+
+details.riso-details summary {
+  font-family: var(--font-headline);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 44px;
+}
+
+details.riso-details summary::-webkit-details-marker { display: none; }
+
+.details-body {
+  padding-top: var(--space-md);
+  border-top: var(--hairline-border);
+  margin-top: var(--space-sm);
+}
+
+/* Footer / Sources */
+.sources-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+  font-size: 0.92rem;
+}
+
+.source-item {
+  border-left: 3px solid var(--primary);
+  padding-left: var(--space-md);
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive adjustments */
+@media (max-width: 860px) {
+  .lab-grid, .chart-grid, .mol-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding: var(--space-md) var(--space-sm) var(--space-2xl);
+    gap: var(--space-xl);
+  }
+  .ink-block, .ink-block--yellow, .ink-block--recessed {
+    padding: var(--space-md);
+  }
+  .range-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+</style>
+</head>
+<body>
+
+<main class="page-shell">
+
+  <!-- HERO & OPENING HOOK -->
+  <header class="hero">
+    <div class="hero-top-bar">
+      <span class="stamp">POE INTERACTIVE LAB · วิทยาศาสตร์กายภาพ</span>
+      <div class="poe-progress-strip" aria-label="ความคืบหน้ากระบวนการ POE">
+        <span class="poe-step-badge is-active" id="badge-predict">1. ทำนาย (Predict)</span>
+        <span class="poe-step-badge" id="badge-observe">2. สังเกต (Observe)</span>
+        <span class="poe-step-badge" id="badge-explain">3. อธิบาย (Explain)</span>
+      </div>
+    </div>
+
+    <h1 class="misregister hero-title">ทำไม 250 mL + 250 mL จึงไม่เท่ากับ 500 mL?</h1>
+
+    <p class="hero-deck prose-col">
+      เมื่อเทน้ำบริสุทธิ์ <span class="highlight-flood">250 mL</span> ผสมกับเอทิลแอลกอฮอล์ (เอทานอล 100%)
+      <span class="highlight-flood">250 mL</span> ในกระบอกตวงเดียวกัน ตัวเลขทางคณิตศาสตร์บอกเราว่าควรได้ 500 mL
+      แต่ความจริงทางฟิสิกส์และเคมีกลับให้ผลลัพธ์ที่ขัดกับสัญชาตญาณ: ปริมาตรรวมลดลงอย่างเห็นได้ชัด
+      ในขณะที่มวลรวมไม่หายไปไหนเลยแม้แต่กรัมเดียว
+    </p>
+
+    <div class="key-figures-grid">
+      <article class="ink-block kpi-card">
+        <span class="kpi-label">ปริมาตรจริงหลังผสม (250 + 250 mL)</span>
+        <div class="kpi-value">480 mL</div>
+        <p class="kpi-note">ลดลงราว 20 mL (หดตัว ~4.0%) จากที่คาดไว้ 500 mL</p>
+      </article>
+      <article class="ink-block ink-block--yellow kpi-card">
+        <span class="kpi-label">มวลรวมหลังผสมในระบบปิด</span>
+        <div class="kpi-value">447.5 g</div>
+        <p class="kpi-note">คงที่ 100% ตามกฎทรงมวล (น้ำ 250 g + เอทานอล 197.5 g)</p>
+      </article>
+      <article class="ink-block kpi-card">
+        <span class="kpi-label">อุณหภูมิที่เปลี่ยนแปลงทันที</span>
+        <div class="kpi-value">+8.0 °C</div>
+        <p class="kpi-note">สารละลายอุ่นขึ้นจากการสร้างแรงยึดเหนี่ยวระหว่างโมเลกุล</p>
+      </article>
+    </div>
+  </header>
+
+  <hr class="section-rule">
+
+  <!-- STEP 1: PREDICT -->
+  <section class="section-wrap reveal" aria-labelledby="sec-predict-title">
+    <div class="section-header">
+      <span class="stamp stamp--yellow">STEP 01 · PREDICT (ทำนายผล)</span>
+      <h2 id="sec-predict-title" class="misregister section-title">ตั้งสมมติฐานก่อนลงมือทดลอง</h2>
+      <p class="prose-col">
+        ตามแนวทางการสอนแบบ <strong>POE (Predict–Observe–Explain)</strong> ของ White และ Gunstone (1992)
+        การบันทึกคำทำนายและเหตุผลของตัวเองก่อนเห็นผลลัพธ์จริง จะช่วยให้เราสังเกตความผิดปกติได้แม่นยำขึ้น
+        และทบทวนแนวคิดเดิมได้ลึกซึ้งกว่าการดูเฉลยทันที
+      </p>
+    </div>
+
+    <div class="ink-block">
+      <div class="predict-grid">
+        <div class="field-group">
+          <span class="field-label">1. ปริมาตรรวมหลังผสมน้ำ 250 mL + เอทานอล 250 mL</span>
+          <div class="choice-grid" role="group" aria-label="ทำนายปริมาตรรวม">
+            <button type="button" class="choice-btn" data-pred-vol="less" onclick="setPredVol('less')">
+              <span class="choice-title">น้อยกว่า 500 mL</span>
+              <span class="choice-sub">ปริมาตรหดตัวลง</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-vol="equal" onclick="setPredVol('equal')">
+              <span class="choice-title">เท่ากับ 500 mL พอดี</span>
+              <span class="choice-sub">บวกกันตรงตัว (250 + 250)</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-vol="more" onclick="setPredVol('more')">
+              <span class="choice-title">มากกว่า 500 mL</span>
+              <span class="choice-sub">ปริมาตรขยายตัวขึ้น</span>
+            </button>
+          </div>
+
+          <div class="field-group" style="margin-top: var(--space-sm);">
+            <label class="field-label" for="pred-vol-slider">ระบุตัวเลขปริมาตรที่คาดการณ์ (mL)</label>
+            <div class="range-row">
+              <input type="range" id="pred-vol-slider" min="450" max="530" step="5" value="500" oninput="syncPredVol(this.value)">
+              <span class="mono-readout" id="pred-vol-readout">500 mL</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">2. มวลรวมของสารละลาย (ก่อนผสมรวม = 447.5 g)</span>
+          <div class="choice-grid" role="group" aria-label="ทำนายมวลรวม">
+            <button type="button" class="choice-btn" data-pred-mass="less" onclick="setPredMass('less')">
+              <span class="choice-title">ลดลงน้อยกว่า 447.5 g</span>
+              <span class="choice-sub">มวลหายไปพร้อมปริมาตร</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-mass="equal" onclick="setPredMass('equal')">
+              <span class="choice-title">เท่าเดิม 447.5 g</span>
+              <span class="choice-sub">อนุรักษ์มวล</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-mass="more" onclick="setPredMass('more')">
+              <span class="choice-title">เพิ่มขึ้นมากกว่า 447.5 g</span>
+              <span class="choice-sub">หนักขึ้นเมื่อผสม</span>
+            </button>
+          </div>
+
+          <span class="field-label" style="margin-top: var(--space-sm);">3. อุณหภูมิของของเหลวหลังผสม (เริ่มต้น 22.0 °C)</span>
+          <div class="choice-grid" role="group" aria-label="ทำนายอุณหภูมิ">
+            <button type="button" class="choice-btn" data-pred-temp="cooler" onclick="setPredTemp('cooler')">
+              <span class="choice-title">เย็นลง</span>
+              <span class="choice-sub">ดูดความร้อน</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-temp="same" onclick="setPredTemp('same')">
+              <span class="choice-title">เท่าเดิม (~22 °C)</span>
+              <span class="choice-sub">ไม่เปลี่ยนแปลง</span>
+            </button>
+            <button type="button" class="choice-btn" data-pred-temp="warmer" onclick="setPredTemp('warmer')">
+              <span class="choice-title">อุ่นขึ้น</span>
+              <span class="choice-sub">คายความร้อน</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top: var(--space-lg);">
+        <label class="field-label" for="pred-reason">4. เหตุผลเบื้องหลังคำทำนายของคุณ (อธิบายตามความเข้าใจเดิม)</label>
+        <p class="field-hint">เขียนสั้นๆ ว่าทำไมคุณจึงคาดการณ์เช่นนั้น เพื่อนำมาเปรียบเทียบในขั้นสุดท้าย</p>
+        <textarea id="pred-reason" class="textarea-input" oninput="updatePredReason(this.value)" placeholder="ตัวอย่าง: ของเหลวสองชนิดเมื่อเทรวมกัน ปริมาตรน่าจะบวกกันได้ 500 mL พอดี และมวลไม่น่าจะเปลี่ยน..."></textarea>
+      </div>
+
+      <div class="btn-row" style="margin-top: var(--space-md);">
+        <button type="button" class="btn btn-primary" id="btn-lock-predict" onclick="lockPrediction()">
+          <i data-lucide="bookmark-check" aria-hidden="true"></i>
+          บันทึกคำทำนายลงสมุด POE
+        </button>
+        <span id="predict-status-msg" class="field-hint">ยังไม่ได้บันทึกคำทำนาย (บันทึกได้ตลอดและแก้ไขใหม่ได้)</span>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- STEP 2: OBSERVE -->
+  <section class="section-wrap reveal" aria-labelledby="sec-observe-title">
+    <div class="section-header">
+      <span class="stamp">STEP 02 · OBSERVE (สังเกตการณ์ทดลองจริง)</span>
+      <h2 id="sec-observe-title" class="misregister section-title">ห้องทดลองเสมือนจริง: เท ผสม และอ่านค่าจากเครื่องมือ</h2>
+      <p class="prose-col">
+        ในห้องปฏิบัติการจริง (อ้างอิงชุดสาธิตจาก Harvard, Carolina และ Flinn Scientific) เราตวงน้ำและเอทานอลบริสุทธิ์อย่างแม่นยำ
+        วางกระบอกตวงรับบนเครื่องชั่งดิจิทัล พร้อมเสียบหัววัดอุณหภูมิ และสังเกตระดับของเหลวที่
+        <strong>ส่วนโค้งเว้า (Meniscus)</strong> รวมถึงคลื่นหักเหแสง (Schlieren effect) ขณะของเหลวทั้งสองผสมเข้าด้วยกัน
+      </p>
+    </div>
+
+    <div class="ink-block ink-block--blue lab-shell">
+      <div class="preset-bar" role="group" aria-label="เลือกชุดการทดลองอ้างอิง">
+        <span class="field-label">ชุดข้อมูลอ้างอิง:</span>
+        <button type="button" class="btn btn-ghost is-active" id="preset-harvard" onclick="selectPreset('harvard')">
+          Harvard / Carolina (250 + 250 mL)
+        </button>
+        <button type="button" class="btn btn-ghost" id="preset-purdue" onclick="selectPreset('purdue')">
+          Purdue / Flinn (500 + 500 mL)
+        </button>
+        <button type="button" class="btn btn-ghost" id="preset-edukate" onclick="selectPreset('edukate')">
+          ตัวอย่าง ม.ต้น eduKate (50 + 50 cm³)
+        </button>
+      </div>
+
+      <div class="lab-grid">
+        <!-- SVG Apparatus -->
+        <div class="lab-stage">
+          <div class="btn-row" style="justify-content: space-between;">
+            <span class="field-label" id="lab-stage-title">สถานะ: พร้อมตวงสารตั้งต้นแยกกัน</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="btn-pour" onclick="runMixExperiment()">
+                <i data-lucide="flask-conical" aria-hidden="true"></i>
+                เทสารผสมพร้อมกัน
+              </button>
+              <button type="button" class="btn btn-ghost" onclick="resetLab()">
+                <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                เริ่มใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-svg-wrap">
+            <svg viewBox="0 0 680 330" role="img" aria-label="ภาพจำลองกระบอกตวงผสมน้ำกับเอทานอล พร้อมเครื่องชั่งและหัววัดอุณหภูมิ">
+              <!-- Bench surface -->
+              <line x1="16" y1="305" x2="664" y2="305" stroke="var(--outline)" stroke-width="3"/>
+
+              <!-- Cylinder 1: Water -->
+              <g id="svg-cyl-water">
+                <text x="82" y="28" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--data-1)">น้ำบริสุทธิ์ (H₂O)</text>
+                <text x="82" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="12" fill="var(--on-surface-variant)" id="lbl-w-vol">250 mL</text>
+                <!-- Liquid fill -->
+                <rect id="water-fill" x="48" y="110" width="68" height="175" fill="var(--data-1)" opacity="0.82"/>
+                <!-- Glass body -->
+                <rect x="46" y="70" width="72" height="218" rx="4" fill="none" stroke="var(--outline)" stroke-width="2.5"/>
+                <!-- Base -->
+                <rect x="34" y="288" width="96" height="16" rx="3" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>
+                <!-- Graduation ticks -->
+                <line x1="46" y1="110" x2="66" y2="110" stroke="var(--outline)" stroke-width="2"/>
+                <line x1="46" y1="154" x2="60" y2="154" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="46" y1="198" x2="66" y2="198" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="46" y1="242" x2="60" y2="242" stroke="var(--outline)" stroke-width="1.5"/>
+              </g>
+
+              <!-- Cylinder 2: Ethanol -->
+              <g id="svg-cyl-ethanol">
+                <text x="212" y="28" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--data-2)">เอทานอล 100%</text>
+                <text x="212" y="45" text-anchor="middle" font-family="var(--font-label)" font-size="12" fill="var(--on-surface-variant)" id="lbl-e-vol">250 mL</text>
+                <!-- Liquid fill -->
+                <rect id="ethanol-fill" x="178" y="110" width="68" height="175" fill="var(--data-2)" opacity="0.78"/>
+                <!-- Glass body -->
+                <rect x="176" y="70" width="72" height="218" rx="4" fill="none" stroke="var(--outline)" stroke-width="2.5"/>
+                <!-- Base -->
+                <rect x="164" y="288" width="96" height="16" rx="3" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>
+                <!-- Graduation ticks -->
+                <line x1="176" y1="110" x2="196" y2="110" stroke="var(--outline)" stroke-width="2"/>
+                <line x1="176" y1="154" x2="190" y2="154" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="176" y1="198" x2="196" y2="198" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="176" y1="242" x2="190" y2="242" stroke="var(--outline)" stroke-width="1.5"/>
+              </g>
+
+              <!-- Arrow -->
+              <g aria-hidden="true">
+                <line x1="274" y1="178" x2="322" y2="178" stroke="var(--outline)" stroke-width="2.5"/>
+                <polygon points="322,171 334,178 322,185" fill="var(--outline)"/>
+              </g>
+
+              <!-- Receiving Cylinder on Digital Scale -->
+              <g id="svg-cyl-mix">
+                <text x="415" y="24" text-anchor="middle" font-family="var(--font-label)" font-size="13" font-weight="700" fill="var(--on-surface)">กระบอกตวงรับสารผสม</text>
+                <text x="415" y="40" text-anchor="middle" font-family="var(--font-label)" font-size="12" fill="var(--on-surface-variant)" id="lbl-mix-cap">ขนาด 500 mL</text>
+
+                <!-- Digital Balance Base -->
+                <rect x="348" y="274" width="134" height="30" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="2.5"/>
+                <rect x="366" y="280" width="98" height="18" rx="2" fill="var(--on-surface)"/>
+                <text x="415" y="293" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--primary-container)" id="svg-scale-text">0.0 g</text>
+
+                <!-- Receiving Cylinder Base -->
+                <rect x="364" y="260" width="102" height="14" rx="2" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+
+                <!-- Mixture liquid fill -->
+                <rect id="mix-fill" x="372" y="258" width="86" height="0" fill="var(--mixture-color)" opacity="0.82"/>
+
+                <!-- Schlieren swirl lines (visible during/after mixing) -->
+                <g id="schlieren-waves" opacity="0">
+                  <path d="M382 140 Q415 155 446 135" fill="none" stroke="var(--primary-container)" stroke-width="2.5" stroke-dasharray="5 4"/>
+                  <path d="M384 185 Q415 170 448 192" fill="none" stroke="var(--surface-container-low)" stroke-width="2" stroke-dasharray="6 4"/>
+                  <path d="M380 225 Q415 240 448 220" fill="none" stroke="var(--primary-container)" stroke-width="2" stroke-dasharray="4 4"/>
+                </g>
+
+                <!-- Expected Sum Dashed Line (at y=82 for 500 mL) -->
+                <line x1="364" y1="82" x2="478" y2="82" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="484" y="86" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)" id="lbl-expected-line">ที่คาดไว้: 500</text>
+
+                <!-- Actual Meniscus Line (at y=89.6 when 480/500, exaggerated slightly for clarity to y=96) -->
+                <line id="actual-level-line" x1="364" y1="98" x2="478" y2="98" stroke="var(--primary)" stroke-width="2" opacity="0"/>
+
+                <!-- Glass body -->
+                <rect x="370" y="58" width="90" height="202" rx="4" fill="none" stroke="var(--outline)" stroke-width="2.5"/>
+
+                <!-- Ticks -->
+                <line x1="370" y1="82" x2="394" y2="82" stroke="var(--outline)" stroke-width="2"/>
+                <line x1="370" y1="126" x2="388" y2="126" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="370" y1="170" x2="394" y2="170" stroke="var(--outline)" stroke-width="1.5"/>
+                <line x1="370" y1="214" x2="388" y2="214" stroke="var(--outline)" stroke-width="1.5"/>
+
+                <!-- Temperature Probe wire -->
+                <path d="M442 46 L442 210" fill="none" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="442" cy="212" r="4.5" fill="var(--data-4)" stroke="var(--outline)" stroke-width="1.5"/>
+              </g>
+
+              <!-- Meniscus Loupe (Zoomed view) -->
+              <g id="svg-loupe">
+                <rect x="524" y="64" width="140" height="150" rx="8" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2.5"/>
+                <text x="594" y="84" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">มุมขยายส่วนโค้งเว้า</text>
+                <!-- Zoomed wall -->
+                <rect x="546" y="96" width="96" height="102" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.5"/>
+                <!-- Expected top mark -->
+                <line x1="546" y1="116" x2="642" y2="116" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="594" y="111" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--tertiary)" id="loupe-expected">500 mL (ที่คาดไว้)</text>
+                <!-- Zoomed liquid with concave meniscus -->
+                <path id="loupe-meniscus-fill" d="M547 197 L547 197 Q594 197 641 197 L641 197 Z" fill="var(--mixture-color)" opacity="0.82"/>
+                <text x="594" y="176" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="var(--on-primary)" id="loupe-actual-txt"></text>
+              </g>
+
+              <!-- LoggerPro Temperature Display -->
+              <g id="svg-logger">
+                <rect x="524" y="226" width="140" height="74" rx="6" fill="var(--on-surface)" stroke="var(--outline)" stroke-width="2.5"/>
+                <text x="536" y="244" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--outline-variant)">THERMOMETER PROBE</text>
+                <text x="594" y="279" text-anchor="middle" font-family="var(--font-label)" font-size="24" font-weight="700" fill="var(--primary-container)" id="svg-temp-text">22.0 °C</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Live Instrument Panel & Checklist -->
+        <div class="instrument-panel">
+          <div class="instrument-card">
+            <span class="instrument-title">1. ปริมาตรรวมที่อ่านได้จากกระบอกตวง</span>
+            <div class="instrument-reading" id="readout-volume">รอการเทผสม</div>
+            <span class="instrument-delta" id="delta-volume">ผลบวกทางคณิตศาสตร์: 500.0 mL</span>
+          </div>
+
+          <div class="instrument-card instrument-card--highlight">
+            <span class="instrument-title">2. มวลรวมบนเครื่องชั่งดิจิทัล</span>
+            <div class="instrument-reading" id="readout-mass">รอการเทผสม</div>
+            <span class="instrument-delta instrument-delta--ok" id="delta-mass">มวลสารตั้งต้นรวม: 447.5 g</span>
+          </div>
+
+          <div class="instrument-card">
+            <span class="instrument-title">3. อุณหภูมิจากหัววัดดิจิทัล</span>
+            <div class="instrument-reading" id="readout-temp">22.0 °C</div>
+            <span class="instrument-delta" id="delta-temp">สารตั้งต้นอยู่ที่อุณหภูมิห้อง</span>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">บันทึกสิ่งที่สังเกตเห็นจริง (Observe Log)</span>
+            <div class="check-list">
+              <label class="check-item" id="wrap-obs-0">
+                <input type="checkbox" id="obs-0" onchange="toggleObs(0, this.checked)">
+                <span>ปริมาตรของเหลวหลังผสม<strong>ต่ำกว่าขีดผลบวก</strong> (480 mL แทนที่จะเป็น 500 mL)</span>
+              </label>
+              <label class="check-item" id="wrap-obs-1">
+                <input type="checkbox" id="obs-1" onchange="toggleObs(1, this.checked)">
+                <span>มวลรวมบนเครื่องชั่ง<strong>เท่าเดิมทุกประการ</strong> (447.5 g) ไม่ลดลงตามปริมาตร</span>
+              </label>
+              <label class="check-item" id="wrap-obs-2">
+                <input type="checkbox" id="obs-2" onchange="toggleObs(2, this.checked)">
+                <span>เกิดคลื่นการผสมและ<strong>อุณหภูมิสูงขึ้น</strong> (~8 °C ในชุด 250+250 mL)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Composition Dependence Chart -->
+    <div class="ink-block">
+      <div class="chart-grid">
+        <div>
+          <span class="stamp" style="margin-bottom: var(--space-sm);">COMPOSITION EFFECT · ผลของสัดส่วนผสม</span>
+          <h3 class="sub-heading">สัดส่วนต่างกัน ปริมาตรหดตัวไม่เท่ากัน</h3>
+          <p class="prose-col" style="margin-top: var(--space-xs);">
+            งานอธิบายของ eduKate ชี้ให้เห็นข้อควรระวังสำคัญ: การหดตัว ~3–4% <strong>ไม่ใช่ค่าคงที่สำหรับทุกสัดส่วน</strong>
+            สารละลายเอทานอล 10%, 50% และ 90% มีสภาพแวดล้อมของพันธะไฮโดรเจนต่างกัน
+            ค่าปริมาตรส่วนเกินติดลบ (Negative Excess Volume) จึงเปลี่ยนแปลงแบบไม่เป็นเชิงเส้นตามสัดส่วนผสม
+          </p>
+
+          <div class="field-group" style="margin: var(--space-md) 0;">
+            <label class="field-label" for="comp-slider">ปรับสัดส่วนเอทานอลเริ่มต้น (จากปริมาตรตั้งต้นรวม 500 mL)</label>
+            <div class="range-row">
+              <input type="range" id="comp-slider" min="0" max="100" step="5" value="50" oninput="updateComposition(this.value)">
+              <span class="mono-readout" id="comp-readout">50% เอทานอล</span>
+            </div>
+          </div>
+
+          <div class="mini-stats-grid">
+            <div class="mini-stat">
+              <span class="kpi-label">น้ำ + เอทานอลเริ่มต้น</span>
+              <div class="instrument-reading" style="font-size: 1.15rem;" id="comp-inputs">250 + 250 mL</div>
+            </div>
+            <div class="mini-stat">
+              <span class="kpi-label">ปริมาตรจริงหลังผสม</span>
+              <div class="instrument-reading" style="font-size: 1.15rem; color: var(--primary);" id="comp-actual">480.2 mL</div>
+            </div>
+            <div class="mini-stat">
+              <span class="kpi-label">ปริมาตรที่หดตัว (ΔV)</span>
+              <div class="instrument-reading" style="font-size: 1.15rem; color: var(--tertiary);" id="comp-drop">-19.8 mL (-3.96%)</div>
+            </div>
+            <div class="mini-stat">
+              <span class="kpi-label">ความหนาแน่นจริง</span>
+              <div class="instrument-reading" style="font-size: 1.15rem;" id="comp-density">0.932 g/mL</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="chart-box">
+            <svg id="comp-svg" viewBox="0 0 420 270" role="img" aria-label="กราฟแสดงการหดตัวของปริมาตรตามสัดส่วนร้อยละของเอทานอล">
+              <!-- Dashed Gridlines -->
+              <line x1="56" y1="36" x2="396" y2="36" stroke="var(--data-context)" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="56" y1="86" x2="396" y2="86" stroke="var(--data-context)" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="56" y1="136" x2="396" y2="136" stroke="var(--data-context)" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="56" y1="186" x2="396" y2="186" stroke="var(--data-context)" stroke-width="1" stroke-dasharray="3 3"/>
+              <!-- Baseline -->
+              <line x1="56" y1="226" x2="396" y2="226" stroke="var(--outline)" stroke-width="2"/>
+
+              <!-- Y-axis ticks (Contraction %: 0% at y=36, -5% at y=226) -->
+              <text x="48" y="40" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">0%</text>
+              <text x="48" y="90" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">-1.3%</text>
+              <text x="48" y="140" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">-2.6%</text>
+              <text x="48" y="190" text-anchor="end" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">-3.9%</text>
+
+              <!-- X-axis ticks -->
+              <text x="56" y="246" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">0%</text>
+              <text x="141" y="246" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">25%</text>
+              <text x="226" y="246" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">50%</text>
+              <text x="311" y="246" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">75%</text>
+              <text x="396" y="246" text-anchor="middle" font-family="var(--font-label)" font-size="11" fill="var(--on-surface-variant)">100%</text>
+              <text x="226" y="264" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">ร้อยละเอทานอลโดยปริมาตรเริ่มต้น (%)</text>
+
+              <!-- Naive additive reference line -->
+              <line x1="56" y1="36" x2="396" y2="36" stroke="var(--data-2)" stroke-width="2" stroke-dasharray="6 4"/>
+              <text x="392" y="26" text-anchor="end" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--tertiary)">เส้นสมมติ (ไม่หดตัว: 500 mL)</text>
+
+              <!-- Overprint Area & Curve -->
+              <path id="comp-area-path" class="chart-mark" fill="var(--data-1)" opacity="0.24" d=""/>
+              <path id="comp-curve-path" fill="none" stroke="var(--data-1)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" d=""/>
+
+              <!-- Active Marker -->
+              <line id="comp-marker-line" x1="226" y1="36" x2="226" y2="188" stroke="var(--tertiary)" stroke-width="2" stroke-dasharray="3 3"/>
+              <circle id="comp-marker-dot" cx="226" cy="188" r="6.5" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2.5"/>
+              <text id="comp-marker-label" x="226" y="210" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="var(--on-surface)">-3.96%</text>
+            </svg>
+          </div>
+          <p class="field-hint" style="margin-top: var(--space-xs);">
+            หมายเหตุ: ค่าจริงขึ้นกับอุณหภูมิและความดัน เส้นกราฟจำลองรูปแบบการหดตัวแบบไม่เป็นเชิงเส้นของระบบน้ำ–เอทานอล (สูงสุดใกล้ช่วง 50–55% v/v)
+          </p>
+        </div>
+      </div>
+
+      <details class="riso-details" style="margin-top: var(--space-sm);">
+        <summary>
+          <span>เกร็ดความรู้ สสวท. (SciMath): ทำไมเอทานอลละลายน้ำได้ทุกสัดส่วน แต่แอลกอฮอล์สายยาวไม่เป็นเช่นนั้น?</span>
+          <i data-lucide="chevron-down" aria-hidden="true"></i>
+        </summary>
+        <div class="details-body prose-col">
+          จากการทดลองของสถาบันส่งเสริมการสอนวิทยาศาสตร์และเทคโนโลยี (สสวท.) เรื่องการละลายน้ำของแอลกอฮอล์ พบว่า
+          <strong>จำนวนอะตอมคาร์บอน</strong> มีผลโดยตรงต่อการละลายน้ำ: แอลกอฮอล์มีหมู่ไฮดรอกซิล (–OH) ที่มีขั้วและเกิดพันธะไฮโดรเจนกับน้ำได้
+          แต่ส่วนโซ่ไฮโดรคาร์บอนไม่มีขั้ว เอทานอลมีคาร์บอนเพียง 2 อะตอม (C₂H₅OH) แรงดึงดูดจากพันธะไฮโดรเจนจึงชนะส่วนไม่มีขั้วได้อย่างสมบูรณ์ ทำให้ละลายเข้ากันได้ทุกสัดส่วน
+          ต่างจากแอลกอฮอล์ที่มีสายคาร์บอนยาวขึ้น (เช่น บิวทานอล หรือ เฮกซานอล) ที่ส่วนไม่มีขั้วใหญ่เกินไปจนละลายน้ำได้น้อยลง
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- STEP 3: EXPLAIN -->
+  <section class="section-wrap reveal" aria-labelledby="sec-explain-title">
+    <div class="section-header">
+      <span class="stamp stamp--pink">STEP 03 · EXPLAIN (กลไกระดับโมเลกุล)</span>
+      <h2 id="sec-explain-title" class="misregister section-title">ปริมาตรหายไปไหน? ดูการจัดเรียงโมเลกุลแบบพลวัต</h2>
+      <p class="prose-col">
+        เมื่อมวลคงที่แต่น้ำหนักเดิมกลับใช้พื้นที่น้อยลง แสดงว่าโมเลกุลไม่ได้หายไปไหน แต่
+        <strong>ระยะห่างและการจัดเรียงตัวของโมเลกุลเปลี่ยนไป</strong> เกิดจากสองกลไกร่วมกัน:
+        (1) โครงสร้างโปร่งคล้ายผลึกน้ำแข็งของน้ำเหลว<strong>ยุบตัวลง</strong> เมื่อหมู่ –OH ของเอทานอลเข้ามาสร้างพันธะไฮโดรเจนใหม่
+        และ (2) โมเลกุลที่มีขนาดและรูปร่างต่างกันสามารถ<strong>จัดเรียงแทรกตัวเข้าหากันอย่างพลวัต</strong> ได้ชิดแน่นกว่าเดิม
+      </p>
+    </div>
+
+    <div class="ink-block ink-block--yellow">
+      <div class="mol-controls" role="group" aria-label="เลือกมุมมองแบบจำลองโมเลกุล">
+        <button type="button" class="btn btn-ghost is-active" id="mol-btn-water" onclick="setMolMode('water')">
+          1. น้ำบริสุทธิ์ (โครงสร้างโปร่ง)
+        </button>
+        <button type="button" class="btn btn-ghost" id="mol-btn-ethanol" onclick="setMolMode('ethanol')">
+          2. เอทานอลบริสุทธิ์
+        </button>
+        <button type="button" class="btn btn-ghost" id="mol-btn-naive" onclick="setMolMode('naive')">
+          3. อุปมาแบบหยาบ (ลูกแก้วเติมช่องว่าง)
+        </button>
+        <button type="button" class="btn btn-ghost" id="mol-btn-dynamic" onclick="setMolMode('dynamic')">
+          4. แบบจำลองพลวัตที่ถูกต้อง (H-Bond ยุบตัว)
+        </button>
+      </div>
+
+      <div class="mol-grid" style="margin-top: var(--space-md);">
+        <div>
+          <div class="canvas-container">
+            <canvas id="mol-canvas" aria-label="แบบจำลองการเคลื่อนที่และการจัดเรียงตัวของโมเลกุลน้ำและเอทานอล"></canvas>
+          </div>
+          <div class="mol-legend">
+            <span class="legend-item"><span class="legend-swatch swatch-water"></span> โมเลกุลน้ำ (H₂O)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-ethanol"></span> โมเลกุลเอทานอล (C₂H₅OH)</span>
+            <span class="legend-item"><span class="legend-swatch swatch-hbond"></span> พันธะไฮโดรเจน (H-Bond)</span>
+          </div>
+        </div>
+
+        <div class="instrument-panel">
+          <div class="instrument-card">
+            <span class="instrument-title">คำอธิบายแบบจำลองปัจจุบัน</span>
+            <h3 class="sub-heading" id="mol-title">น้ำบริสุทธิ์: โครงข่ายพันธะไฮโดรเจนแบบโปร่ง</h3>
+            <p id="mol-desc" style="margin: 0;">
+              น้ำเหลวมีแนวโน้มจัดเรียงตัวชั่วคราวคล้ายโครงสร้างผลึกน้ำแข็งทรงหกเหลี่ยมเพื่อสร้างพันธะไฮโดรเจนได้มากที่สุด
+              จึงเกิดช่องว่างระหว่างโมเลกุลค่อนข้างมาก (เป็นเหตุผลเดียวกับที่น้ำแข็งมีความหนาแน่นน้อยกว่าน้ำและลอยน้ำได้)
+            </p>
+          </div>
+
+          <div class="mini-stats-grid">
+            <div class="mini-stat">
+              <span class="kpi-label">จำนวนโมเลกุลในระบบ</span>
+              <div class="instrument-reading" style="font-size: 1.15rem;" id="mol-count">H₂O: 24 | EtOH: 0</div>
+            </div>
+            <div class="mini-stat">
+              <span class="kpi-label">ความหนาแน่นการจัดเรียง</span>
+              <div class="instrument-reading" style="font-size: 1.15rem;" id="mol-packing">โปร่ง (มีช่องว่าง)</div>
+            </div>
+          </div>
+
+          <div class="status-banner status-banner--info" id="mol-caution">
+            <i data-lucide="info" aria-hidden="true"></i>
+            <span id="mol-caution-text">
+              ลองสลับดูโหมด 3 และ 4 เพื่อเปรียบเทียบข้อแตกต่างระหว่าง "ช่องว่างตายตัว" กับ "การจัดเรียงแบบพลวัตและการยุบตัวของโครงข่ายน้ำ"
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reference Data Table -->
+    <div class="ink-block">
+      <h3 class="sub-heading" style="margin-bottom: var(--space-sm);">ตารางเปรียบเทียบข้อมูลจากการทดลองจริง (Carolina / Harvard)</h3>
+      <div class="table-wrap">
+        <table class="riso-table">
+          <thead>
+            <tr>
+              <th>รายการสาร</th>
+              <th class="num">มวล (g)</th>
+              <th class="num">ปริมาตร (mL)</th>
+              <th class="num">ความหนาแน่น (g/mL)</th>
+              <th>หมายเหตุสำคัญ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>น้ำบริสุทธิ์ (Water)</td>
+              <td class="num">250.0</td>
+              <td class="num">250.0</td>
+              <td class="num">1.00</td>
+              <td>โมเลกุลมีขั้ว สร้างโครงข่าย H-Bond แบบโปร่ง</td>
+            </tr>
+            <tr>
+              <td>เอทิลแอลกอฮอล์ 100% (Ethanol)</td>
+              <td class="num">197.5</td>
+              <td class="num">250.0</td>
+              <td class="num">0.79</td>
+              <td>มีหมู่ –OH สร้าง H-Bond และหาง C₂H₅– ไม่มีขั้ว</td>
+            </tr>
+            <tr>
+              <td>ค่าคาดการณ์แบบบวกตรง (Prediction)</td>
+              <td class="num">447.5</td>
+              <td class="num">500.0</td>
+              <td class="num">0.90</td>
+              <td>สมมติฐานที่ผิดพลาด (ใช้ตัวหารเป็น 500 mL)</td>
+            </tr>
+            <tr class="row-highlight">
+              <td>สารละลายผสมจริง (Actual Mixture)</td>
+              <td class="num">447.5</td>
+              <td class="num">480.0</td>
+              <td class="num">0.93</td>
+              <td>มวลคงที่ ปริมาตรหดตัว 4% อุณหภูมิขึ้น ~8 °C</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Interactive Density Calculator (Fixing Wrong Denominator) -->
+    <div class="ink-block ink-block--blue">
+      <div class="section-header" style="margin-bottom: var(--space-md);">
+        <span class="stamp">WORKED CALCULATION · คำนวณความหนาแน่นอย่างถูกต้อง</span>
+        <h3 class="sub-heading">ระวังกับดักตัวหาร! ความหนาแน่นต้องหารด้วย "ปริมาตรจริงหลังผสม"</h3>
+        <p class="prose-col" style="margin: 0;">
+          นักเรียนจำนวนมากจำสูตร <strong>ความหนาแน่น = มวล ÷ ปริมาตร</strong> ได้แม่นยำ
+          แต่เผลอใช้ปริมาตรผลบวกสมมติเป็นตัวหารแทนปริมาตรที่วัดได้จริง (แนวทางแก้จุดอ่อนจากแหล่งอ้างอิง eduKate Singapore)
+          ลองปรับค่าด้านล่างเพื่อเปรียบเทียบผลลัพธ์ทั้งสองแบบ
+        </p>
+      </div>
+
+      <div class="calc-grid">
+        <div class="field-group">
+          <div class="btn-row" style="margin-bottom: var(--space-xs);">
+            <button type="button" class="btn btn-ghost" onclick="loadCalcPreset(250, 250, 480)">ชุด Harvard (250+250→480)</button>
+            <button type="button" class="btn btn-ghost" onclick="loadCalcPreset(50, 50, 97)">ชุด eduKate (50+50→97)</button>
+          </div>
+
+          <label class="field-label" for="calc-w-num">ปริมาตรน้ำเริ่มต้น (mL หรือ cm³) — ความหนาแน่น 1.00 g/mL</label>
+          <div class="range-row">
+            <input type="range" id="calc-w-slider" min="10" max="500" step="5" value="50" oninput="syncCalcWFromSlider(this.value)">
+            <input type="number" id="calc-w-num" class="number-input" style="width: 110px;" min="1" max="1000" step="0.5" value="50" oninput="syncCalcWFromNumber(this.value)">
+          </div>
+
+          <label class="field-label" for="calc-e-num">ปริมาตรเอทานอลเริ่มต้น (mL หรือ cm³) — ความหนาแน่น 0.789 g/mL</label>
+          <div class="range-row">
+            <input type="range" id="calc-e-slider" min="10" max="500" step="5" value="50" oninput="syncCalcEFromSlider(this.value)">
+            <input type="number" id="calc-e-num" class="number-input" style="width: 110px;" min="1" max="1000" step="0.5" value="50" oninput="syncCalcEFromNumber(this.value)">
+          </div>
+
+          <label class="field-label" for="calc-v-num">ปริมาตรจริงหลังผสมที่วัดได้ (mL หรือ cm³)</label>
+          <input type="number" id="calc-v-num" class="number-input" min="1" max="2000" step="0.5" value="97" oninput="updateCalculator()">
+          <p class="field-hint" id="calc-v-hint">ผลบวกเริ่มต้น: 100.0 mL (ลองเปลี่ยนปริมาตรจริงให้เล็กกว่าผลบวก)</p>
+        </div>
+
+        <div class="calc-compare">
+          <div class="instrument-card">
+            <span class="instrument-title">ขั้นตอน 1–2: มวลรวม (อนุรักษ์มวล)</span>
+            <div class="instrument-reading" id="calc-mass-total">89.45 g</div>
+            <span class="field-hint" id="calc-mass-breakdown">น้ำ 50.00 g + เอทานอล 39.45 g</span>
+          </div>
+
+          <div class="instrument-card">
+            <span class="instrument-title">แบบผิด: หารด้วยผลบวกสมมติ</span>
+            <div class="instrument-reading" style="color: var(--on-surface-variant);" id="calc-dens-naive">0.895 g/mL</div>
+            <span class="field-hint" id="calc-dens-naive-eq">89.45 ÷ 100.0 mL</span>
+          </div>
+
+          <div class="instrument-card instrument-card--highlight">
+            <span class="instrument-title">แบบถูก: หารด้วยปริมาตรจริง</span>
+            <div class="instrument-reading" style="color: var(--primary);" id="calc-dens-actual">0.922 g/mL</div>
+            <span class="instrument-delta" id="calc-dens-actual-eq">89.45 ÷ 97.0 mL (หดตัว 3.0%)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- MISCONCEPTION CHECK & FINAL POE REFLECTION -->
+  <section class="section-wrap reveal" aria-labelledby="sec-check-title">
+    <div class="section-header">
+      <span class="stamp stamp--yellow">CHECK &amp; REFLECT · ตรวจสอบแนวคิดคลาดเคลื่อน</span>
+      <h2 id="sec-check-title" class="misregister section-title">แยกแยะข้อเท็จจริงและสรุปสมุดบันทึก POE</h2>
+    </div>
+
+    <div class="quiz-grid">
+      <!-- Q1 -->
+      <article class="ink-block quiz-card">
+        <span class="kpi-label">คำถามที่ 1 / 4 · ปฏิกิริยาเคมี vs การผสม</span>
+        <h3 class="sub-heading">ปริมาตรลดลงและอุ่นขึ้น แสดงว่าเกิดปฏิกิริยาเคมีใช่หรือไม่?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(0, 'yes')">ใช่ เป็นปฏิกิริยาเคมี</button>
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(0, 'no')">ไม่ใช่ เป็นการผสมทางกายภาพ</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-0"></div>
+      </article>
+
+      <!-- Q2 -->
+      <article class="ink-block ink-block--yellow quiz-card">
+        <span class="kpi-label">คำถามที่ 2 / 4 · กฎทรงมวล</span>
+        <h3 class="sub-heading">เหตุใดปริมาตรหายไป 20 mL แต่มวลรวมยังคงเป็น 447.5 g เท่าเดิม?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(1, 'pack')">จำนวนโมเลกุลเท่าเดิม แค่จัดเรียงชิดขึ้น</button>
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(1, 'heavy')">โมเลกุลที่เหลืออยู่หนักขึ้นชดเชย</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-1"></div>
+      </article>
+
+      <!-- Q3 -->
+      <article class="ink-block quiz-card">
+        <span class="kpi-label">คำถามที่ 3 / 4 · แบบจำลองของเหลว</span>
+        <h3 class="sub-heading">การอธิบายว่า "น้ำมีรูกลวงตายตัวให้แอลกอฮอล์หล่นลงไปอุด" มีจุดอ่อนตรงไหน?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(2, 'dynamic')">ของเหลวจัดเรียงตัวแบบพลวัตและโครงข่าย H-Bond ยุบตัว</button>
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(2, 'evap')">แอลกอฮอล์ระเหยหนีออกจากรูทันที</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-2"></div>
+      </article>
+
+      <!-- Q4 -->
+      <article class="ink-block ink-block--yellow quiz-card">
+        <span class="kpi-label">คำถามที่ 4 / 4 · สัดส่วนผสม</span>
+        <h3 class="sub-heading">หากผสมเอทานอล 10% กับน้ำ 90% จะหดตัว 4.0% เท่าเดิมหรือไม่?</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(3, 'same')">เท่าเดิมเสมอทุกสัดส่วน</button>
+          <button type="button" class="btn btn-ghost" onclick="answerQuiz(3, 'diff')">ไม่เท่ากัน ขึ้นกับสัดส่วนและอุณหภูมิ</button>
+        </div>
+        <div class="quiz-feedback" id="quiz-fb-3"></div>
+      </article>
+    </div>
+
+    <!-- Final POE Synthesis -->
+    <div class="ink-block ink-block--blue">
+      <h3 class="sub-heading" style="margin-bottom: var(--space-md);">สมุดบันทึก POE: เทียบคำทำนายเดิมกับคำอธิบายใหม่ของคุณ</h3>
+
+      <div class="compare-columns">
+        <div class="compare-box">
+          <span class="kpi-label">คำทำนายเริ่มต้นของคุณ (Step 1)</span>
+          <p id="summary-pred-text" style="margin: var(--space-xs) 0 0;">
+            ยังไม่ได้บันทึกคำทำนายในขั้นที่ 1 (เลื่อนขึ้นไปบันทึก หรือเริ่มสรุปผลด้านล่างได้เลย)
+          </p>
+        </div>
+        <div class="compare-box compare-box--actual">
+          <span class="kpi-label">ผลสังเกตการณ์จริง (Step 2)</span>
+          <p style="margin: var(--space-xs) 0 0;">
+            ปริมาตรรวม<strong>ลดลงเหลือ 480 mL</strong> (หดตัว 4%) · มวลรวม<strong>คงที่ 447.5 g</strong> · อุณหภูมิ<strong>สูงขึ้น +8.0 °C</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top: var(--space-lg);">
+        <label class="field-label" for="final-reflection">คำอธิบายฉบับปรับปรุงของคุณ (Step 3: Explain)</label>
+        <p class="field-hint">ลองอธิบายด้วยภาษาของคุณเองว่า "ปริมาตรที่หายไป 20 mL หายไปไหน" โดยอ้างอิงพันธะไฮโดรเจน การจัดเรียงตัวแบบพลวัต และกฎทรงมวล</p>
+        <textarea id="final-reflection" class="textarea-input" oninput="updateReflection(this.value)" placeholder="ตัวอย่าง: ปริมาตรไม่ได้หายไปเพราะสสารสูญสลาย แต่น้ำและเอทานอลสร้างพันธะไฮโดรเจนต่อกัน ทำให้โครงสร้างโปร่งคล้ายผลึกน้ำแข็งของน้ำยุบตัวและจัดเรียงชิดกันมากขึ้น ส่วนมวลรวมยังคงเดิมเพราะจำนวนโมเลกุลไม่เปลี่ยน..."></textarea>
+      </div>
+
+      <div class="btn-row" style="margin-top: var(--space-md);">
+        <button type="button" class="btn btn-primary" onclick="saveFinalReflection()">
+          <i data-lucide="save" aria-hidden="true"></i>
+          บันทึกคำอธิบายขั้นสุดท้าย
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="exportPoeSummary()">
+          <i data-lucide="download" aria-hidden="true"></i>
+          ดาวน์โหลดใบงาน POE (.txt)
+        </button>
+        <button type="button" class="btn btn-ghost" id="btn-reset-all" onclick="resetAllState(this)">
+          <i data-lucide="trash-2" aria-hidden="true"></i>
+          <span id="reset-all-label">ล้างข้อมูลสมุดบันทึก</span>
+        </button>
+      </div>
+      <p class="field-hint" id="reflection-status-msg" style="margin-top: var(--space-xs);"></p>
+    </div>
+  </section>
+
+  <hr class="section-rule">
+
+  <!-- SAFETY & SOURCES -->
+  <footer class="section-wrap">
+    <div class="ink-block--recessed">
+      <h3 class="sub-heading" style="margin-bottom: var(--space-sm);">ข้อควรระวังด้านความปลอดภัยและแหล่งข้อมูลอ้างอิง</h3>
+      <p class="prose-col" style="margin-top: 0;">
+        <strong>ความปลอดภัย:</strong> เอทานอล (เอทิลแอลกอฮอล์) เป็นของเหลวไวไฟสูงและไอระเหยติดไฟได้ง่าย
+        การทดลองจริงควรดำเนินการโดยครูผู้สอนหรือในห้องปฏิบัติการที่มีการระบายอากาศดี ห่างจากเปลวไฟและแหล่งความร้อน
+        และสวมแว่นตานิรภัยเสมอ ไม่แนะนำให้นักเรียนทดลองผสมแอลกอฮอล์ด้วยตนเองที่บ้าน
+      </p>
+
+      <div class="sources-grid" style="margin-top: var(--space-md);">
+        <div class="source-item">
+          <strong>Harvard Natural Sciences Lecture Demonstrations</strong><br>
+          Mixing Ethanol and Water — การสาธิต 250 + 250 mL → 480 mL และการวัดอุณหภูมิที่เพิ่มขึ้นราว 8 °C ด้วยหัววัด LoggerPro
+        </div>
+        <div class="source-item">
+          <strong>Carolina Knowledge Center</strong><br>
+          The Lost Volume Demonstration — แนวคิด Discrepant Event และตารางข้อมูลมวล ปริมาตร ความหนาแน่นของน้ำ–เอทิลแอลกอฮอล์
+        </div>
+        <div class="source-item">
+          <strong>Purdue University (ChemEd) &amp; Flinn Scientific</strong><br>
+          1.6 Volume of Mixing Demonstration &amp; Volumes Don't Always Add Up — การสาธิต 500 + 500 mL → ~970 mL และคลื่น Schlieren
+        </div>
+        <div class="source-item">
+          <strong>Chemistry Stack Exchange &amp; eduKate Singapore</strong><br>
+          กลไกโครงสร้างโปร่งคล้ายผลึกน้ำแข็งของน้ำ การยุบตัวจากพันธะไฮโดรเจน ความแตกต่างระหว่างมวลคงที่กับปริมาตรไม่บวกตรง และแบบจำลองพลวัต
+        </div>
+        <div class="source-item">
+          <strong>คลังความรู้ SciMath (สสวท.)</strong><br>
+          การทดลองการละลายน้ำของแอลกอฮอล์ — ความสัมพันธ์ระหว่างจำนวนอะตอมคาร์บอน หมู่ –OH และพันธะไฮโดรเจน
+        </div>
+        <div class="source-item">
+          <strong>Assessment Resource Banks (NZCER)</strong><br>
+          Predict, Observe, Explain (POE) โดย Chris Joyce (2006) อ้างอิง White &amp; Gunstone (1992)
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</main>
+
+<api-shim></api-shim>
+<script>
+// Global state object persisted via notebookAppApi
+const DEFAULT_STATE = {
+  predVolChoice: '',
+  predVolMl: 500,
+  predMassChoice: '',
+  predTempChoice: '',
+  predReason: '',
+  predLocked: false,
+  activePreset: 'harvard',
+  hasMixed: false,
+  obsChecks: [false, false, false],
+  compRatio: 50,
+  molMode: 'water',
+  calcW: 50,
+  calcE: 50,
+  calcV: 97,
+  quizAnswers: {},
+  finalReflection: '',
+  reflectionSaved: false
+};
+
+let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+const PRESETS = {
+  harvard: {
+    name: `Harvard / Carolina (250 + 250 mL)`,
+    unit: `mL`,
+    capLabel: `ขนาด 500 mL`,
+    wVol: 250,
+    eVol: 250,
+    sumVol: 500,
+    actualVol: 480,
+    wMass: 250.0,
+    eMass: 197.5,
+    totalMass: 447.5,
+    startTemp: 22.0,
+    endTemp: 30.0,
+    pctDrop: `-4.0%`,
+    mixFillY: 94,
+    mixFillH: 164
+  },
+  purdue: {
+    name: `Purdue / Flinn (500 + 500 mL)`,
+    unit: `mL`,
+    capLabel: `ขนาด 1,000 mL`,
+    wVol: 500,
+    eVol: 500,
+    sumVol: 1000,
+    actualVol: 970,
+    wMass: 500.0,
+    eMass: 394.5,
+    totalMass: 894.5,
+    startTemp: 22.0,
+    endTemp: 29.8,
+    pctDrop: `-3.0%`,
+    mixFillY: 91,
+    mixFillH: 167
+  },
+  edukate: {
+    name: `ตัวอย่าง ม.ต้น eduKate (50 + 50 cm³)`,
+    unit: `cm³`,
+    capLabel: `ขนาด 100 cm³`,
+    wVol: 50.0,
+    eVol: 50.0,
+    sumVol: 100.0,
+    actualVol: 97.0,
+    wMass: 50.0,
+    eMass: 39.45,
+    totalMass: 89.45,
+    startTemp: 22.0,
+    endTemp: 29.5,
+    pctDrop: `-3.0%`,
+    mixFillY: 91,
+    mixFillH: 167
+  }
+};
+
+const QUIZ_DATA = [
+  {
+    correct: 'no',
+    okMsg: `ถูกต้อง! น้ำ (H₂O) และเอทานอล (C₂H₅OH) ยังคงเป็นโมเลกุลชนิดเดิม ไม่เกิดสารใหม่ ความร้อนและปริมาตรที่เปลี่ยนเกิดจากแรงดึงดูดระหว่างโมเลกุลและพันธะไฮโดรเจน`,
+    badMsg: `ยังไม่ถูก: แม้จะมีความร้อนคายออกมา แต่สูตรเคมีของน้ำและเอทานอลไม่ได้เปลี่ยนเป็นสารใหม่ จึงจัดเป็นการผสมทางกายภาพ (Physical Mixing)`
+  },
+  {
+    correct: 'pack',
+    okMsg: `ถูกต้อง! กฎทรงมวลอธิบายปริมาณสสาร (จำนวนโมเลกุลเท่าเดิมในระบบปิด) ส่วนปริมาตรและระยะห่างระหว่างโมเลกุลสามารถเปลี่ยนแปลงได้`,
+    badMsg: `ยังไม่ถูก: มวลของแต่ละโมเลกุลไม่ได้หนักขึ้น แต่มวลรวมเท่าเดิมเพราะจำนวนโมเลกุลคงที่ เพียงแต่จัดเรียงตัวชิดแน่นขึ้น`
+  },
+  {
+    correct: 'dynamic',
+    okMsg: `ถูกต้อง! ของเหลวไม่มีรูกลวงแข็งตายตัวแบบลูกแก้ว โมเลกุลเคลื่อนที่ตลอดเวลา และเอทานอลทำให้โครงข่ายคล้ายน้ำแข็งของน้ำยุบตัวลง`,
+    badMsg: `ยังไม่ถูก: ในระบบปิดที่ทดลองอย่างระมัดระวัง เอทานอลไม่ได้ระเหยหายไป แต่เกิดจากการจัดเรียงตัวใหม่แบบพลวัตและพันธะไฮโดรเจน`
+  },
+  {
+    correct: 'diff',
+    okMsg: `ถูกต้อง! ค่าการหดตัวแปรผันแบบไม่เชิงเส้นตามสัดส่วนผสมและอุณหภูมิ สัดส่วน 10% หรือ 90% จึงมีเปอร์เซ็นต์การหดตัวต่างจาก 50:50`,
+    badMsg: `ยังไม่ถูก: สภาพแวดล้อมระหว่างโมเลกุลเปลี่ยนไปตามความเข้มข้น จึงไม่สามารถนำตัวเลข 4% ไปใช้กับทุกสัดส่วนได้`
+  }
+];
+
+async function persistState() {
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+      await window.notebookAppApi.setAppState(appState);
+    }
+  } catch (err) {
+    // Graceful fallback if shim unavailable
+  }
+}
+
+function updatePoeBadges() {
+  const bPred = document.getElementById('badge-predict');
+  const bObs = document.getElementById('badge-observe');
+  const bExp = document.getElementById('badge-explain');
+
+  const obsDone = appState.hasMixed && appState.obsChecks.some(Boolean);
+  const expDone = appState.reflectionSaved || Object.keys(appState.quizAnswers).length >= 2;
+
+  if (bPred) {
+    bPred.className = 'poe-step-badge ' + (appState.predLocked ? 'is-done' : 'is-active');
+    bPred.textContent = appState.predLocked ? '1. ทำนายแล้ว ✓' : '1. ทำนาย (Predict)';
+  }
+  if (bObs) {
+    bObs.className = 'poe-step-badge ' + (obsDone ? 'is-done' : (appState.predLocked ? 'is-active' : ''));
+    bObs.textContent = obsDone ? '2. สังเกตแล้ว ✓' : '2. สังเกต (Observe)';
+  }
+  if (bExp) {
+    bExp.className = 'poe-step-badge ' + (expDone ? 'is-done' : (obsDone ? 'is-active' : ''));
+    bExp.textContent = expDone ? '3. อธิบายแล้ว ✓' : '3. อธิบาย (Explain)';
+  }
+}
+
+// Step 1: Prediction Handlers
+function renderPredictionUI() {
+  document.querySelectorAll('[data-pred-vol]').forEach(function (btn) {
+    btn.classList.toggle('is-selected', btn.dataset.predVol === appState.predVolChoice);
+  });
+  document.querySelectorAll('[data-pred-mass]').forEach(function (btn) {
+    btn.classList.toggle('is-selected', btn.dataset.predMass === appState.predMassChoice);
+  });
+  document.querySelectorAll('[data-pred-temp]').forEach(function (btn) {
+    btn.classList.toggle('is-selected', btn.dataset.predTemp === appState.predTempChoice);
+  });
+
+  const slider = document.getElementById('pred-vol-slider');
+  const readout = document.getElementById('pred-vol-readout');
+  const reasonEl = document.getElementById('pred-reason');
+  const statusEl = document.getElementById('predict-status-msg');
+  const summaryEl = document.getElementById('summary-pred-text');
+
+  if (slider) slider.value = appState.predVolMl;
+  if (readout) readout.textContent = `${appState.predVolMl} mL`;
+  if (reasonEl && reasonEl.value !== appState.predReason) reasonEl.value = appState.predReason;
+
+  if (statusEl) {
+    if (appState.predLocked) {
+      statusEl.textContent = `บันทึกคำทำนายเรียบร้อยแล้ว! ลองทำการทดลองในขั้นที่ 2 เพื่อพิสูจน์ผล`;
+      statusEl.style.color = `var(--positive)`;
+    } else {
+      statusEl.textContent = `เลือกคำตอบและเหตุผลด้านบน แล้วกดปุ่มบันทึกเพื่อเทียบกับผลจริง`;
+      statusEl.style.color = `var(--on-surface-variant)`;
+    }
+  }
+
+  if (summaryEl) {
+    if (!appState.predLocked && !appState.predVolChoice && !appState.predReason.trim()) {
+      summaryEl.textContent = `ยังไม่ได้บันทึกคำทำนายในขั้นที่ 1 (เลื่อนขึ้นไปบันทึก หรือเริ่มสรุปผลด้านล่างได้เลย)`;
+    } else {
+      const volMap = { less: `น้อยกว่า 500 mL`, equal: `เท่ากับ 500 mL`, more: `มากกว่า 500 mL` };
+      const massMap = { less: `ลดลง`, equal: `เท่าเดิม (447.5 g)`, more: `เพิ่มขึ้น` };
+      const tempMap = { cooler: `เย็นลง`, same: `เท่าเดิม`, warmer: `อุ่นขึ้น` };
+      const vTxt = volMap[appState.predVolChoice] || `ไม่ได้เลือก`;
+      const mTxt = massMap[appState.predMassChoice] || `ไม่ได้เลือก`;
+      const tTxt = tempMap[appState.predTempChoice] || `ไม่ได้เลือก`;
+      const rTxt = appState.predReason.trim() ? ` — เหตุผล: "${appState.predReason.trim()}"` : ``;
+      summaryEl.textContent = `ปริมาตร: ${vTxt} (~${appState.predVolMl} mL) · มวล: ${mTxt} · อุณหภูมิ: ${tTxt}${rTxt}`;
+    }
+  }
+  updatePoeBadges();
+}
+
+function setPredVol(choice) {
+  appState.predVolChoice = choice;
+  if (choice === 'less' && appState.predVolMl >= 500) appState.predVolMl = 480;
+  if (choice === 'equal') appState.predVolMl = 500;
+  if (choice === 'more' && appState.predVolMl <= 500) appState.predVolMl = 515;
+  renderPredictionUI();
+  persistState();
+}
+
+function syncPredVol(val) {
+  appState.predVolMl = Number(val);
+  if (appState.predVolMl < 500) appState.predVolChoice = 'less';
+  else if (appState.predVolMl === 500) appState.predVolChoice = 'equal';
+  else appState.predVolChoice = 'more';
+  renderPredictionUI();
+  persistState();
+}
+
+function setPredMass(choice) {
+  appState.predMassChoice = choice;
+  renderPredictionUI();
+  persistState();
+}
+
+function setPredTemp(choice) {
+  appState.predTempChoice = choice;
+  renderPredictionUI();
+  persistState();
+}
+
+function updatePredReason(val) {
+  appState.predReason = val;
+  renderPredictionUI();
+  persistState();
+}
+
+function lockPrediction() {
+  appState.predLocked = true;
+  renderPredictionUI();
+  persistState();
+}
+
+// Step 2: Virtual Lab Handlers
+let labAnimTimer = null;
+
+function renderLabStatic() {
+  const p = PRESETS[appState.activePreset] || PRESETS.harvard;
+  ['harvard', 'purdue', 'edukate'].forEach(function (k) {
+    const btn = document.getElementById(`preset-${k}`);
+    if (btn) btn.classList.toggle('is-active', k === appState.activePreset);
+  });
+
+  const lblW = document.getElementById('lbl-w-vol');
+  const lblE = document.getElementById('lbl-e-vol');
+  const lblCap = document.getElementById('lbl-mix-cap');
+  const lblExp = document.getElementById('lbl-expected-line');
+  const loupeExp = document.getElementById('loupe-expected');
+
+  if (lblW) lblW.textContent = `${p.wVol} ${p.unit}`;
+  if (lblE) lblE.textContent = `${p.eVol} ${p.unit}`;
+  if (lblCap) lblCap.textContent = p.capLabel;
+  if (lblExp) lblExp.textContent = `ที่คาดไว้: ${p.sumVol}`;
+  if (loupeExp) loupeExp.textContent = `${p.sumVol} ${p.unit} (ที่คาดไว้)`;
+
+  const wFill = document.getElementById('water-fill');
+  const eFill = document.getElementById('ethanol-fill');
+  const mFill = document.getElementById('mix-fill');
+  const actualLine = document.getElementById('actual-level-line');
+  const schlieren = document.getElementById('schlieren-waves');
+  const loupeFill = document.getElementById('loupe-meniscus-fill');
+  const loupeTxt = document.getElementById('loupe-actual-txt');
+  const scaleSvg = document.getElementById('svg-scale-text');
+  const tempSvg = document.getElementById('svg-temp-text');
+  const stageTitle = document.getElementById('lab-stage-title');
+
+  const rVol = document.getElementById('readout-volume');
+  const dVol = document.getElementById('delta-volume');
+  const rMass = document.getElementById('readout-mass');
+  const dMass = document.getElementById('delta-mass');
+  const rTemp = document.getElementById('readout-temp');
+  const dTemp = document.getElementById('delta-temp');
+  const btnPour = document.getElementById('btn-pour');
+
+  if (!appState.hasMixed) {
+    if (wFill) { wFill.setAttribute('y', '110'); wFill.setAttribute('height', '175'); }
+    if (eFill) { eFill.setAttribute('y', '110'); eFill.setAttribute('height', '175'); }
+    if (mFill) { mFill.setAttribute('y', '258'); mFill.setAttribute('height', '0'); }
+    if (actualLine) actualLine.setAttribute('opacity', '0');
+    if (schlieren) schlieren.setAttribute('opacity', '0');
+    if (loupeFill) loupeFill.setAttribute('d', 'M547 197 L547 197 Q594 197 641 197 L641 197 Z');
+    if (loupeTxt) loupeTxt.textContent = ``;
+    if (scaleSvg) scaleSvg.textContent = `0.0 g`;
+    if (tempSvg) tempSvg.textContent = `${p.startTemp.toFixed(1)} °C`;
+    if (stageTitle) stageTitle.textContent = `สถานะ: พร้อมตวงสารตั้งต้นแยกกัน (${p.name})`;
+
+    if (rVol) rVol.textContent = `รอการเทผสม`;
+    if (dVol) dVol.textContent = `ผลบวกที่คาดไว้: ${p.sumVol} ${p.unit}`;
+    if (rMass) rMass.textContent = `รอการเทผสม`;
+    if (dMass) dMass.textContent = `มวลสารตั้งต้นรวม: ${p.totalMass} g (${p.wMass} + ${p.eMass})`;
+    if (rTemp) rTemp.textContent = `${p.startTemp.toFixed(1)} °C`;
+    if (dTemp) dTemp.textContent = `สารตั้งต้นทั้งสองอยู่ที่อุณหภูมิห้อง`;
+    if (btnPour) btnPour.disabled = false;
+  } else {
+    if (wFill) { wFill.setAttribute('y', '285'); wFill.setAttribute('height', '0'); }
+    if (eFill) { eFill.setAttribute('y', '285'); eFill.setAttribute('height', '0'); }
+    if (mFill) { mFill.setAttribute('y', String(p.mixFillY)); mFill.setAttribute('height', String(p.mixFillH)); }
+    if (actualLine) {
+      actualLine.setAttribute('y1', String(p.mixFillY));
+      actualLine.setAttribute('y2', String(p.mixFillY));
+      actualLine.setAttribute('opacity', '1');
+    }
+    if (schlieren) schlieren.setAttribute('opacity', '0.85');
+    if (loupeFill) loupeFill.setAttribute('d', 'M547 140 Q594 152 641 140 L641 197 L547 197 Z');
+    if (loupeTxt) loupeTxt.textContent = `${p.actualVol} ${p.unit}`;
+    if (scaleSvg) scaleSvg.textContent = `${p.totalMass} g`;
+    if (tempSvg) tempSvg.textContent = `${p.endTemp.toFixed(1)} °C`;
+    if (stageTitle) stageTitle.textContent = `สถานะ: ผสมสมบูรณ์ — สังเกตระดับส่วนโค้งเว้าใต้ขีด ${p.sumVol} ${p.unit}!`;
+
+    const diffV = (p.actualVol - p.sumVol).toFixed(1);
+    const diffT = (p.endTemp - p.startTemp).toFixed(1);
+    if (rVol) rVol.textContent = `${p.actualVol} ${p.unit}`;
+    if (dVol) dVol.textContent = `หายไป ${Math.abs(diffV)} ${p.unit} (${p.pctDrop}) จากที่คาด ${p.sumVol} ${p.unit}`;
+    if (rMass) rMass.textContent = `${p.totalMass} g`;
+    if (dMass) dMass.textContent = `เท่าเดิม 100% (กฎทรงมวล: ไม่มีการสูญเสียสสาร)`;
+    if (rTemp) rTemp.textContent = `${p.endTemp.toFixed(1)} °C`;
+    if (dTemp) dTemp.textContent = `เพิ่มขึ้น +${diffT} °C (กระบวนการคายความร้อน)`;
+    if (btnPour) btnPour.disabled = true;
+  }
+
+  for (let i = 0; i < 3; i++) {
+    const cb = document.getElementById(`obs-${i}`);
+    const wrap = document.getElementById(`wrap-obs-${i}`);
+    if (cb) cb.checked = Boolean(appState.obsChecks[i]);
+    if (wrap) wrap.classList.toggle('is-checked', Boolean(appState.obsChecks[i]));
+  }
+  updatePoeBadges();
+}
+
+function selectPreset(presetKey) {
+  if (labAnimTimer) { clearInterval(labAnimTimer); labAnimTimer = null; }
+  appState.activePreset = presetKey;
+  appState.hasMixed = false;
+  renderLabStatic();
+  persistState();
+}
+
+function resetLab() {
+  if (labAnimTimer) { clearInterval(labAnimTimer); labAnimTimer = null; }
+  appState.hasMixed = false;
+  renderLabStatic();
+  persistState();
+}
+
+function runMixExperiment() {
+  if (appState.hasMixed || labAnimTimer) return;
+  const p = PRESETS[appState.activePreset] || PRESETS.harvard;
+  const btnPour = document.getElementById('btn-pour');
+  if (btnPour) btnPour.disabled = true;
+
+  const wFill = document.getElementById('water-fill');
+  const eFill = document.getElementById('ethanol-fill');
+  const mFill = document.getElementById('mix-fill');
+  const schlieren = document.getElementById('schlieren-waves');
+  const scaleSvg = document.getElementById('svg-scale-text');
+  const tempSvg = document.getElementById('svg-temp-text');
+  const stageTitle = document.getElementById('lab-stage-title');
+
+  let step = 0;
+  const totalSteps = 22;
+  if (stageTitle) stageTitle.textContent = `กำลังเทผสมและวัดค่าแบบเรียลไทม์...`;
+
+  labAnimTimer = setInterval(function () {
+    step++;
+    const t = step / totalSteps;
+    const ease = 1 - Math.pow(1 - t, 3);
+
+    // Drain source cylinders
+    const srcH = 175 * (1 - ease);
+    const srcY = 110 + 175 * ease;
+    if (wFill) { wFill.setAttribute('y', srcY.toFixed(1)); wFill.setAttribute('height', srcH.toFixed(1)); }
+    if (eFill) { eFill.setAttribute('y', srcY.toFixed(1)); eFill.setAttribute('height', srcH.toFixed(1)); }
+
+    // Fill receiving cylinder
+    const curH = p.mixFillH * ease;
+    const curY = 258 - curH;
+    if (mFill) { mFill.setAttribute('y', curY.toFixed(1)); mFill.setAttribute('height', curH.toFixed(1)); }
+    if (schlieren) schlieren.setAttribute('opacity', String(Math.min(0.9, ease * 1.1)));
+
+    // Live mass & temp interpolation
+    const curMass = p.totalMass * ease;
+    const curTemp = p.startTemp + (p.endTemp - p.startTemp) * ease;
+    if (scaleSvg) scaleSvg.textContent = `${curMass.toFixed(1)} g`;
+    if (tempSvg) tempSvg.textContent = `${curTemp.toFixed(1)} °C`;
+
+    if (step >= totalSteps) {
+      clearInterval(labAnimTimer);
+      labAnimTimer = null;
+      appState.hasMixed = true;
+      renderLabStatic();
+      persistState();
+    }
+  }, 45);
+}
+
+function toggleObs(idx, checked) {
+  appState.obsChecks[idx] = checked;
+  renderLabStatic();
+  persistState();
+}
+
+// Composition Nonlinear Contraction Chart
+function getContractionPct(ethanolPct) {
+  const x = ethanolPct / 100;
+  // Asymmetric negative excess volume curve peaking near ~52% v/v (~ -4.0%)
+  if (x <= 0 || x >= 1) return 0;
+  const pct = -4.0 * Math.pow(4 * x * (1 - x), 0.85) * (0.94 + 0.14 * x);
+  return pct;
+}
+
+function renderCompositionChart() {
+  const pct = appState.compRatio;
+  const totalInit = 500;
+  const eVol = (totalInit * pct) / 100;
+  const wVol = totalInit - eVol;
+  const dropPct = getContractionPct(pct);
+  const actualVol = totalInit * (1 + dropPct / 100);
+  const dropMl = actualVol - totalInit;
+  const totalMass = wVol * 1.0 + eVol * 0.789;
+  const actualDens = totalMass / actualVol;
+
+  const slider = document.getElementById('comp-slider');
+  const readout = document.getElementById('comp-readout');
+  const inputsEl = document.getElementById('comp-inputs');
+  const actualEl = document.getElementById('comp-actual');
+  const dropEl = document.getElementById('comp-drop');
+  const densEl = document.getElementById('comp-density');
+
+  if (slider) slider.value = pct;
+  if (readout) readout.textContent = `${pct}% เอทานอล`;
+  if (inputsEl) inputsEl.textContent = `${wVol.toFixed(0)} + ${eVol.toFixed(0)} mL`;
+  if (actualEl) actualEl.textContent = `${actualVol.toFixed(1)} mL`;
+  if (dropEl) dropEl.textContent = `${dropMl.toFixed(1)} mL (${dropPct.toFixed(2)}%)`;
+  if (densEl) densEl.textContent = `${actualDens.toFixed(3)} g/mL`;
+
+  // Build SVG curve: x from 56 (0%) to 396 (100%), y from 36 (0%) to 226 (-5%)
+  const x0 = 56, xSpan = 340, y0 = 36, ySpan = 190;
+  let curveD = '';
+  let areaD = `M ${x0} ${y0}`;
+  for (let i = 0; i <= 100; i += 2) {
+    const cPct = getContractionPct(i);
+    const px = x0 + (i / 100) * xSpan;
+    const py = y0 + (Math.abs(cPct) / 5.0) * ySpan;
+    curveD += (i === 0 ? `M ${px.toFixed(1)} ${py.toFixed(1)}` : ` L ${px.toFixed(1)} ${py.toFixed(1)}`);
+    areaD += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+  }
+  areaD += ` L ${x0 + xSpan} ${y0} Z`;
+
+  const curvePath = document.getElementById('comp-curve-path');
+  const areaPath = document.getElementById('comp-area-path');
+  const mLine = document.getElementById('comp-marker-line');
+  const mDot = document.getElementById('comp-marker-dot');
+  const mLabel = document.getElementById('comp-marker-label');
+
+  if (curvePath) curvePath.setAttribute('d', curveD);
+  if (areaPath) areaPath.setAttribute('d', areaD);
+
+  const mx = x0 + (pct / 100) * xSpan;
+  const my = y0 + (Math.abs(dropPct) / 5.0) * ySpan;
+  if (mLine) {
+    mLine.setAttribute('x1', mx.toFixed(1));
+    mLine.setAttribute('x2', mx.toFixed(1));
+    mLine.setAttribute('y2', my.toFixed(1));
+  }
+  if (mDot) {
+    mDot.setAttribute('cx', mx.toFixed(1));
+    mDot.setAttribute('cy', my.toFixed(1));
+  }
+  if (mLabel) {
+    mLabel.setAttribute('x', mx.toFixed(1));
+    mLabel.setAttribute('y', String(Math.min(220, my + 20)));
+    mLabel.textContent = `${dropPct.toFixed(2)}%`;
+  }
+}
+
+function updateComposition(val) {
+  appState.compRatio = Number(val);
+  renderCompositionChart();
+  persistState();
+}
+
+// Step 3: Molecular Packing Canvas Simulator
+let molAnimId = null;
+let molParticles = [];
+let molColors = {
+  water: '#0078bf',
+  ethanol: '#d00074',
+  hbond: '#d9531e',
+  navy: '#1d2a5a',
+  paper: '#ffffff',
+  surface: '#efe8d8',
+  yellow: '#ffe800'
+};
+
+function loadThemeColors() {
+  const cs = getComputedStyle(document.documentElement);
+  molColors.water = cs.getPropertyValue('--data-1').trim() || molColors.water;
+  molColors.ethanol = cs.getPropertyValue('--data-2').trim() || molColors.ethanol;
+  molColors.hbond = cs.getPropertyValue('--data-4').trim() || molColors.hbond;
+  molColors.navy = cs.getPropertyValue('--on-surface').trim() || molColors.navy;
+  molColors.paper = cs.getPropertyValue('--surface-container-low').trim() || molColors.paper;
+  molColors.surface = cs.getPropertyValue('--surface-container').trim() || molColors.surface;
+  molColors.yellow = cs.getPropertyValue('--primary-container').trim() || molColors.yellow;
+}
+
+const MOL_INFO = {
+  water: {
+    title: `น้ำบริสุทธิ์: โครงข่ายพันธะไฮโดรเจนแบบโปร่ง`,
+    desc: `น้ำเหลวจัดเรียงตัวชั่วคราวคล้ายผลึกน้ำแข็งทรงหกเหลี่ยมเพื่อสร้างพันธะไฮโดรเจนได้เต็มที่ จึงมีช่องว่างโปร่งแทรกอยู่ระหว่างโมเลกุล`,
+    count: `H₂O: 24 | EtOH: 0`,
+    packing: `โปร่ง (มีช่องว่างมาก)`,
+    caution: `นี่คือสาเหตุที่น้ำแข็งลอยน้ำได้ และทำไมปริมาตรของน้ำบริสุทธิ์จึงมีพื้นที่ว่างระดับโมเลกุลให้จัดเรียงใหม่ได้`
+  },
+  ethanol: {
+    title: `เอทานอลบริสุทธิ์: มีหมู่ –OH และหางไฮโดรคาร์บอน`,
+    desc: `เอทานอลมีหมู่ –OH เพียงหนึ่งหมู่ต่อโมเลกุล จึงไม่สามารถสร้างโครงข่าย 4 แขนแน่นหนาเท่ากับน้ำ และมีหาง C₂H₅– เกะกะอยู่โดยรอบ`,
+    count: `H₂O: 0 | EtOH: 12`,
+    packing: `ปานกลาง (โซ่คลายตัว)`,
+    caution: `เอทานอลบริสุทธิ์มีความหนาแน่น 0.79 g/mL น้อยกว่าน้ำ แต่เมื่อเจอโมเลกุลน้ำ หมู่ –OH จะดึงดูดเข้าหากันแรงมาก`
+  },
+  naive: {
+    title: `อุปมาแบบหยาบ: "ลูกแก้วเล็กหล่นในช่องว่างแข็งตายตัว"`,
+    desc: `แบบจำลองนี้ช่วยให้เข้าใจง่ายในระดับเริ่มต้น แต่ยังไม่สมบูรณ์เพราะของเหลวไม่ใช่ตาข่ายแข็งที่มีรูว่างรออยู่นิ่งๆ`,
+    count: `H₂O: 24 | EtOH: 12 (รวม 36)`,
+    packing: `ภาพจำลองแบบหยุดนิ่ง`,
+    caution: `ข้อควรระวัง (eduKate): ห้ามวาดรูปให้โมเลกุลหายไป! จำนวนโมเลกุลต้องคงที่ 36 ตัวเท่าเดิม เพื่อไม่ให้ขัดกับกฎทรงมวล`
+  },
+  dynamic: {
+    title: `แบบจำลองพลวัตที่ถูกต้อง: H-Bond ยุบตัว & จัดเรียงชิดแน่น`,
+    desc: `หมู่ –OH ของเอทานอลจับพันธะไฮโดรเจนกับน้ำ ทำให้โครงสร้างโปร่งคล้ายผลึกน้ำแข็งของน้ำยุบตัวลง หางคาร์บอนแทรกจัดเรียงชิดขึ้น ระดับของเหลวจึงลดลงและคายความร้อน`,
+    count: `H₂O: 24 | EtOH: 12 (รวม 36 คงที่)`,
+    packing: `แน่นขึ้น (ระดับของเหลวลด ~4%)`,
+    caution: `ความร้อนที่คายออกมา (+8 °C) สัมพันธ์กับการจัดเรียงตัวใหม่และการเกิดอันตรกิริยาที่เสถียรขึ้นระหว่างน้ำกับเอทานอล`
+  }
+};
+
+function initMolParticles(mode, w, h) {
+  molParticles = [];
+  if (mode === 'water') {
+    // 24 water molecules arranged in loose hexagonal lattice clusters
+    const cols = 6, rows = 4;
+    const dx = (w - 90) / cols;
+    const dy = (h - 90) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const offset = (r % 2) * (dx * 0.45);
+        const bx = 55 + c * dx + offset;
+        const by = 68 + r * dy;
+        molParticles.push({
+          type: 'water',
+          bx: bx, by: by,
+          x: bx, y: by,
+          vx: (Math.random() - 0.5) * 0.5,
+          vy: (Math.random() - 0.5) * 0.5,
+          r: 10,
+          angle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  } else if (mode === 'ethanol') {
+    // 12 ethanol molecules
+    const cols = 4, rows = 3;
+    const dx = (w - 90) / cols;
+    const dy = (h - 95) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const bx = 65 + c * dx + (r % 2) * 18;
+        const by = 72 + r * dy;
+        molParticles.push({
+          type: 'ethanol',
+          bx: bx, by: by,
+          x: bx, y: by,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: (Math.random() - 0.5) * 0.55,
+          r: 14,
+          angle: Math.random() * Math.PI * 2
+        });
+      }
+    }
+  } else if (mode === 'naive') {
+    // Rigid grid of 24 water + 12 ethanol static in gaps
+    const cols = 6, rows = 4;
+    const dx = (w - 90) / cols;
+    const dy = (h - 90) / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const bx = 55 + c * dx + (r % 2) * 14;
+        const by = 68 + r * dy;
+        molParticles.push({ type: 'water', bx: bx, by: by, x: bx, y: by, vx: 0, vy: 0, r: 10, angle: 0 });
+      }
+    }
+    for (let i = 0; i < 12; i++) {
+      const c = i % 4;
+      const r = Math.floor(i / 4);
+      const bx = 82 + c * ((w - 130) / 4);
+      const by = 92 + r * ((h - 135) / 3);
+      molParticles.push({ type: 'ethanol', bx: bx, by: by, x: bx, y: by, vx: 0, vy: 0, r: 12, angle: 0.4 });
+    }
+  } else {
+    // Dynamic collapsed mixture: 24 water + 12 ethanol packed lower (leaving top ~4-8% visibly clear below reference line)
+    const total = 36;
+    const cols = 6, rows = 6;
+    const topY = 92; // Visibly lower than naive/water top (~64)
+    const dx = (w - 86) / cols;
+    const dy = (h - topY - 26) / rows;
+    let idx = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const isEth = (idx % 3 === 1);
+        const bx = 52 + c * dx + (r % 2) * 12;
+        const by = topY + r * dy;
+        molParticles.push({
+          type: isEth ? 'ethanol' : 'water',
+          bx: bx, by: by,
+          x: bx, y: by,
+          vx: (Math.random() - 0.5) * 0.9,
+          vy: (Math.random() - 0.5) * 0.9,
+          r: isEth ? 12 : 9.5,
+          angle: Math.random() * Math.PI * 2
+        });
+        idx++;
+      }
+    }
+  }
+}
+
+function drawMolecularFrame() {
+  const canvas = document.getElementById('mol-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  const mode = appState.molMode;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Draw reference meniscus line (expected uncollapsed level)
+  const expectedY = 48;
+  const currentSurfaceY = mode === 'dynamic' ? 76 : 48;
+
+  // Liquid body tint
+  ctx.fillStyle = molColors.surface;
+  ctx.fillRect(18, currentSurfaceY, w - 36, h - currentSurfaceY - 12);
+
+  // Expected top dashed line
+  ctx.save();
+  ctx.strokeStyle = molColors.ethanol;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(18, expectedY);
+  ctx.lineTo(w - 18, expectedY);
+  ctx.stroke();
+  ctx.restore();
+
+  // Label top line
+  ctx.fillStyle = molColors.navy;
+  ctx.font = 'bold 12px "Space Mono", "Noto Sans Thai", sans-serif';
+  ctx.fillText(mode === 'dynamic' ? 'ระดับเดิมก่อนยุบตัว (คาดไว้)' : 'ระดับผิวหน้าของเหลว', 26, expectedY - 8);
+
+  if (mode === 'dynamic') {
+    ctx.strokeStyle = molColors.water;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(18, currentSurfaceY);
+    ctx.lineTo(w - 18, currentSurfaceY);
+    ctx.stroke();
+    ctx.fillStyle = molColors.water;
+    ctx.fillText('ระดับจริงลดลง (จัดเรียงชิดขึ้น + คายความร้อน)', 26, currentSurfaceY - 7);
+  }
+
+  // Update positions
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (let i = 0; i < molParticles.length; i++) {
+    const p = molParticles[i];
+    if (mode !== 'naive' && !reducedMotion) {
+      p.x += p.vx;
+      p.y += p.vy;
+      // Gentle spring back to home cell so they stay nicely distributed dynamically
+      p.vx += (p.bx - p.x) * 0.018;
+      p.vy += (p.by - p.y) * 0.018;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.angle += 0.012;
+    }
+  }
+
+  // Draw Hydrogen Bonds between nearby particles
+  ctx.save();
+  ctx.strokeStyle = molColors.hbond;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 4]);
+  const maxDist = mode === 'dynamic' ? 88 : 96;
+  for (let i = 0; i < molParticles.length; i++) {
+    for (let j = i + 1; j < molParticles.length; j++) {
+      const a = molParticles[i];
+      const b = molParticles[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < maxDist) {
+        if (mode === 'naive' && a.type !== b.type) continue;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+
+  // Draw Molecules
+  for (let i = 0; i < molParticles.length; i++) {
+    const p = molParticles[i];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.angle);
+    if (p.type === 'water') {
+      // Polar O + 2 H
+      ctx.fillStyle = molColors.water;
+      ctx.strokeStyle = molColors.navy;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // H ears
+      ctx.fillStyle = molColors.paper;
+      ctx.beginPath();
+      ctx.arc(-8, -7, 4.5, 0, Math.PI * 2);
+      ctx.arc(8, -7, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Ethanol: hydrocarbon tail + polar -OH head
+      ctx.fillStyle = molColors.ethanol;
+      ctx.strokeStyle = molColors.navy;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-14, -7, 20, 14, 7);
+      ctx.fill();
+      ctx.stroke();
+      // -OH polar head
+      ctx.fillStyle = molColors.yellow;
+      ctx.beginPath();
+      ctx.arc(9, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Vessel outline
+  ctx.strokeStyle = molColors.navy;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 22, w - 36, h - 34);
+
+  if (mode !== 'naive' && !reducedMotion) {
+    molAnimId = requestAnimationFrame(drawMolecularFrame);
+  }
+}
+
+function setMolMode(mode) {
+  appState.molMode = mode;
+  ['water', 'ethanol', 'naive', 'dynamic'].forEach(function (k) {
+    const btn = document.getElementById(`mol-btn-${k}`);
+    if (btn) btn.classList.toggle('is-active', k === mode);
+  });
+
+  const info = MOL_INFO[mode] || MOL_INFO.water;
+  const tEl = document.getElementById('mol-title');
+  const dEl = document.getElementById('mol-desc');
+  const cEl = document.getElementById('mol-count');
+  const pEl = document.getElementById('mol-packing');
+  const cautEl = document.getElementById('mol-caution-text');
+
+  if (tEl) tEl.textContent = info.title;
+  if (dEl) dEl.textContent = info.desc;
+  if (cEl) cEl.textContent = info.count;
+  if (pEl) pEl.textContent = info.packing;
+  if (cautEl) cautEl.textContent = info.caution;
+
+  const canvas = document.getElementById('mol-canvas');
+  if (canvas) {
+    canvas.width = canvas.offsetWidth || 520;
+    canvas.height = 360;
+    if (molAnimId) cancelAnimationFrame(molAnimId);
+    initMolParticles(mode, canvas.width, canvas.height);
+    drawMolecularFrame();
+  }
+  persistState();
+}
+
+// Worked Density Calculator (Dual-Input Sync)
+function updateCalculator() {
+  const wVol = Math.max(1, Number(appState.calcW) || 50);
+  const eVol = Math.max(1, Number(appState.calcE) || 50);
+  const vInput = document.getElementById('calc-v-num');
+  const actualVol = Math.max(1, Number(vInput ? vInput.value : appState.calcV) || 97);
+  appState.calcV = actualVol;
+
+  const sumVol = wVol + eVol;
+  const wMass = wVol * 1.00;
+  const eMass = eVol * 0.789;
+  const totalMass = wMass + eMass;
+
+  const naiveDens = totalMass / sumVol;
+  const actualDens = totalMass / actualVol;
+  const pctChange = ((actualVol - sumVol) / sumVol) * 100;
+
+  const elMass = document.getElementById('calc-mass-total');
+  const elBreak = document.getElementById('calc-mass-breakdown');
+  const elNaive = document.getElementById('calc-dens-naive');
+  const elNaiveEq = document.getElementById('calc-dens-naive-eq');
+  const elActual = document.getElementById('calc-dens-actual');
+  const elActualEq = document.getElementById('calc-dens-actual-eq');
+  const elHint = document.getElementById('calc-v-hint');
+
+  if (elMass) elMass.textContent = `${totalMass.toFixed(2)} g`;
+  if (elBreak) elBreak.textContent = `น้ำ ${wMass.toFixed(2)} g + เอทานอล ${eMass.toFixed(2)} g`;
+  if (elNaive) elNaive.textContent = `${naiveDens.toFixed(3)} g/mL`;
+  if (elNaiveEq) elNaiveEq.textContent = `${totalMass.toFixed(2)} ÷ ${sumVol.toFixed(1)} mL`;
+  if (elActual) elActual.textContent = `${actualDens.toFixed(3)} g/mL`;
+  if (elActualEq) elActualEq.textContent = `${totalMass.toFixed(2)} ÷ ${actualVol.toFixed(1)} mL (${pctChange.toFixed(1)}%)`;
+  if (elHint) elHint.textContent = `ผลบวกเริ่มต้น: ${sumVol.toFixed(1)} mL · ส่วนต่างปริมาตร: ${(actualVol - sumVol).toFixed(1)} mL`;
+}
+
+function syncCalcWFromSlider(val) {
+  appState.calcW = Number(val);
+  const num = document.getElementById('calc-w-num');
+  if (num) num.value = val;
+  updateCalculator();
+  persistState();
+}
+
+function syncCalcWFromNumber(val) {
+  appState.calcW = Number(val);
+  const slider = document.getElementById('calc-w-slider');
+  if (slider) slider.value = Math.min(500, Math.max(10, Number(val)));
+  updateCalculator();
+  persistState();
+}
+
+function syncCalcEFromSlider(val) {
+  appState.calcE = Number(val);
+  const num = document.getElementById('calc-e-num');
+  if (num) num.value = val;
+  updateCalculator();
+  persistState();
+}
+
+function syncCalcEFromNumber(val) {
+  appState.calcE = Number(val);
+  const slider = document.getElementById('calc-e-slider');
+  if (slider) slider.value = Math.min(500, Math.max(10, Number(val)));
+  updateCalculator();
+  persistState();
+}
+
+function loadCalcPreset(w, e, v) {
+  appState.calcW = w;
+  appState.calcE = e;
+  appState.calcV = v;
+  const ws = document.getElementById('calc-w-slider');
+  const wn = document.getElementById('calc-w-num');
+  const es = document.getElementById('calc-e-slider');
+  const en = document.getElementById('calc-e-num');
+  const vn = document.getElementById('calc-v-num');
+  if (ws) ws.value = w;
+  if (wn) wn.value = w;
+  if (es) es.value = e;
+  if (en) en.value = e;
+  if (vn) vn.value = v;
+  updateCalculator();
+  persistState();
+}
+
+// Misconception Quiz
+function renderQuizUI() {
+  for (let i = 0; i < QUIZ_DATA.length; i++) {
+    const ans = appState.quizAnswers[i];
+    const fb = document.getElementById(`quiz-fb-${i}`);
+    if (!fb) continue;
+    if (!ans) {
+      fb.className = 'quiz-feedback';
+      fb.textContent = '';
+    } else {
+      const isOk = ans === QUIZ_DATA[i].correct;
+      fb.className = 'quiz-feedback is-visible ' + (isOk ? 'is-correct' : 'is-wrong');
+      fb.textContent = isOk ? QUIZ_DATA[i].okMsg : QUIZ_DATA[i].badMsg;
+    }
+  }
+  updatePoeBadges();
+}
+
+function answerQuiz(idx, choice) {
+  appState.quizAnswers[idx] = choice;
+  renderQuizUI();
+  persistState();
+}
+
+// Final Reflection & Export
+function updateReflection(val) {
+  appState.finalReflection = val;
+  persistState();
+}
+
+function saveFinalReflection() {
+  const msg = document.getElementById('reflection-status-msg');
+  if (!appState.finalReflection || appState.finalReflection.trim().length < 10) {
+    if (msg) {
+      msg.textContent = `กรุณาเขียนคำอธิบายอย่างน้อย 10 ตัวอักษร ก่อนบันทึกสรุปสมุดบันทึก POE`;
+      msg.style.color = `var(--error)`;
+    }
+    return;
+  }
+  appState.reflectionSaved = true;
+  if (msg) {
+    msg.textContent = `บันทึกคำอธิบายฉบับปรับปรุงลงสมุดบันทึก POE เรียบร้อยแล้ว!`;
+    msg.style.color = `var(--positive)`;
+  }
+  updatePoeBadges();
+  persistState();
+}
+
+function exportPoeSummary() {
+  const predSummary = document.getElementById('summary-pred-text')?.textContent || `-`;
+  const text = [
+    `=== สมุดบันทึกการเรียนรู้ POE: ปริศนาปริมาตรที่หายไป (น้ำ + เอทานอล) ===`,
+    ``,
+    `[ขั้นที่ 1: PREDICT — คำทำนายก่อนทดลอง]`,
+    predSummary,
+    ``,
+    `[ขั้นที่ 2: OBSERVE — ผลสังเกตการณ์จริง (ชุด Harvard/Carolina 250+250 mL)]`,
+    `- ปริมาตรรวมหลังผสม: 480 mL (ลดลง 20 mL หรือ ~4.0% จากผลบวก 500 mL)`,
+    `- มวลรวมหลังผสม: 447.5 g (เท่าเดิม 100% ตามกฎทรงมวล)`,
+    `- อุณหภูมิ: เพิ่มขึ้นประมาณ +8.0 °C (คายความร้อน)`,
+    ``,
+    `[ขั้นที่ 3: EXPLAIN — คำอธิบายฉบับปรับปรุงของผู้เรียน]`,
+    appState.finalReflection.trim() || `(ยังไม่ได้บันทึกข้อความ)`,
+    ``,
+    `--- สร้างจากกิจกรรมห้องทดลองเสมือนจริง POE ---`
+  ].join('\n');
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+    window.notebookAppApi.triggerFileDownload({
+      content: text,
+      contentType: 'text/plain',
+      encoding: 'UTF-8',
+      filename: 'poe-ethanol-water-summary.txt'
+    });
+  } else {
+    const msg = document.getElementById('reflection-status-msg');
+    if (msg) {
+      msg.textContent = `เตรียมข้อความสรุปพร้อมแล้ว (การดาวน์โหลดไฟล์ใช้งานได้ในโหมด Gemini Notebook)`;
+      msg.style.color = `var(--primary)`;
+    }
+  }
+}
+
+function resetAllState(btn) {
+  const lbl = document.getElementById('reset-all-label');
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    if (lbl) lbl.textContent = `คลิกอีกครั้งเพื่อยืนยันการล้างข้อมูล`;
+    setTimeout(function () {
+      if (btn && btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        if (lbl) lbl.textContent = `ล้างข้อมูลสมุดบันทึก`;
+      }
+    }, 4000);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  if (lbl) lbl.textContent = `ล้างข้อมูลสมุดบันทึก`;
+  appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+  applyAllStateToUI();
+  persistState();
+}
+
+function applyAllStateToUI() {
+  renderPredictionUI();
+  renderLabStatic();
+  renderCompositionChart();
+  loadCalcPreset(appState.calcW, appState.calcE, appState.calcV);
+  setMolMode(appState.molMode || 'water');
+  renderQuizUI();
+  const refEl = document.getElementById('final-reflection');
+  if (refEl) refEl.value = appState.finalReflection || '';
+  const msg = document.getElementById('reflection-status-msg');
+  if (msg) {
+    msg.textContent = appState.reflectionSaved ? `บันทึกคำอธิบายขั้นสุดท้ายไว้แล้ว` : ``;
+    msg.style.color = `var(--positive)`;
+  }
+}
+
+async function initApp() {
+  loadThemeColors();
+  try {
+    if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+      const saved = await window.notebookAppApi.getAppState();
+      if (saved && typeof saved === 'object') {
+        appState = Object.assign({}, DEFAULT_STATE, saved);
+        if (!Array.isArray(appState.obsChecks) || appState.obsChecks.length !== 3) {
+          appState.obsChecks = [false, false, false];
+        }
+        if (!appState.quizAnswers || typeof appState.quizAnswers !== 'object') {
+          appState.quizAnswers = {};
+        }
+      }
+    }
+  } catch (err) {
+    // Use defaults
+  }
+
+  applyAllStateToUI();
+
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+
+  // IntersectionObserver for subtle section reveal
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    reveals.forEach(function (el) { observer.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-visible'); });
+  }
+
+  // Resize handler for molecular canvas
+  window.addEventListener('resize', function () {
+    const canvas = document.getElementById('mol-canvas');
+    if (canvas) {
+      const newW = canvas.offsetWidth || 520;
+      if (Math.abs(canvas.width - newW) > 16) {
+        canvas.width = newW;
+        canvas.height = 360;
+        if (molAnimId) cancelAnimationFrame(molAnimId);
+        initMolParticles(appState.molMode, canvas.width, canvas.height);
+        drawMolecularFrame();
+      }
+    }
+  });
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
